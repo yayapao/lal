@@ -39,7 +39,7 @@ func (s *Store) read() (storedSettings, error) {
 }
 
 func public(settings storedSettings) Settings {
-	result := Settings{Providers: []Provider{}, ActiveProviderID: settings.ActiveProviderID, Revision: settings.Revision}
+	result := Settings{Providers: []Provider{}, Capabilities: completeCapabilities(settings.Capabilities), ActiveProviderID: settings.ActiveProviderID, Revision: settings.Revision}
 	for _, stored := range settings.Providers {
 		p := stored.Provider
 		p.HasAPIKey = stored.SecretRef != ""
@@ -92,11 +92,18 @@ func (s *Store) Save(input SettingsInput) (Settings, error) {
 	if input.ActiveProviderID != "" && !seen[input.ActiveProviderID] {
 		return Settings{}, fmt.Errorf("默认连接不存在")
 	}
+	if input.Capabilities == nil {
+		input.Capabilities = old.Capabilities
+	}
+	capabilities, err := validateCapabilities(input.Capabilities, seen, input.ActiveProviderID)
+	if err != nil {
+		return Settings{}, err
+	}
 	refs := map[string]string{}
 	for _, p := range old.Providers {
 		refs[p.ID] = p.SecretRef
 	}
-	next := storedSettings{Providers: []storedProvider{}, ActiveProviderID: input.ActiveProviderID, Revision: randomID()}
+	next := storedSettings{Providers: []storedProvider{}, Capabilities: capabilities, ActiveProviderID: input.ActiveProviderID, Revision: randomID()}
 	created := []string{}
 	committed := false
 	defer func() {

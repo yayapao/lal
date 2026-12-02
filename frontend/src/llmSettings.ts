@@ -1,7 +1,7 @@
-import type {Provider, ProviderInput, Settings} from '../wailsjs/lal/internal/llm/models';
+import type {CapabilityConfig, CapabilityDefinition, Provider, ProviderInput, Settings} from '../wailsjs/lal/internal/llm/models';
 
 export type ProviderDraft = ProviderInput & {extraBodyText: string; headersText: string};
-export type SettingsDraft = {providers: ProviderDraft[]; activeProviderId: string; revision: string};
+export type SettingsDraft = {providers: ProviderDraft[]; capabilities: CapabilityConfig[]; activeProviderId: string; revision: string};
 export type ProviderTest = {signature: string; status: 'running' | 'success' | 'error'; message: string};
 
 export function providerDraft(provider: Provider): ProviderDraft {
@@ -10,8 +10,9 @@ export function providerDraft(provider: Provider): ProviderDraft {
         headersText: Object.entries(provider.headers ?? {}).map(([key, value]) => `${key}: ${value}`).join('\n')};
 }
 
-export function settingsDraft(settings: Settings): SettingsDraft {
-    return {...settings, providers: settings.providers.map(providerDraft)};
+export function settingsDraft(settings: Settings, definitions: CapabilityDefinition[]): SettingsDraft {
+    return {...settings, providers: settings.providers.map(providerDraft), capabilities: definitions.map(definition =>
+        settings.capabilities?.find(config => config.id === definition.id) ?? structuredClone(definition.default))};
 }
 
 export function newProvider(number: number): ProviderDraft {

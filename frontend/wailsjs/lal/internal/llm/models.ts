@@ -5,6 +5,121 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+export class CapabilityConfig {
+    "id": string;
+    "enabled": boolean;
+    "providerId": string;
+    "prompt": string;
+    "inputSources": string[];
+    "maxInputChars": number;
+
+    /** Creates a new CapabilityConfig instance. */
+    constructor($$source: Partial<CapabilityConfig> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("enabled" in $$source)) {
+            this["enabled"] = false;
+        }
+        if (!("providerId" in $$source)) {
+            this["providerId"] = "";
+        }
+        if (!("prompt" in $$source)) {
+            this["prompt"] = "";
+        }
+        if (!("inputSources" in $$source)) {
+            this["inputSources"] = [];
+        }
+        if (!("maxInputChars" in $$source)) {
+            this["maxInputChars"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CapabilityConfig instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CapabilityConfig {
+        const $$createField4_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("inputSources" in $$parsedSource) {
+            $$parsedSource["inputSources"] = $$createField4_0($$parsedSource["inputSources"]);
+        }
+        return new CapabilityConfig($$parsedSource as Partial<CapabilityConfig>);
+    }
+}
+
+export class CapabilityDefinition {
+    "id": string;
+    "name": string;
+    "inputs": CapabilityInputSource[];
+    "default": CapabilityConfig;
+
+    /** Creates a new CapabilityDefinition instance. */
+    constructor($$source: Partial<CapabilityDefinition> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("inputs" in $$source)) {
+            this["inputs"] = [];
+        }
+        if (!("default" in $$source)) {
+            this["default"] = (new CapabilityConfig());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CapabilityDefinition instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CapabilityDefinition {
+        const $$createField2_0 = $$createType2;
+        const $$createField3_0 = $$createType3;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("inputs" in $$parsedSource) {
+            $$parsedSource["inputs"] = $$createField2_0($$parsedSource["inputs"]);
+        }
+        if ("default" in $$parsedSource) {
+            $$parsedSource["default"] = $$createField3_0($$parsedSource["default"]);
+        }
+        return new CapabilityDefinition($$parsedSource as Partial<CapabilityDefinition>);
+    }
+}
+
+export class CapabilityInputSource {
+    "id": string;
+    "name": string;
+    "required": boolean;
+
+    /** Creates a new CapabilityInputSource instance. */
+    constructor($$source: Partial<CapabilityInputSource> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("required" in $$source)) {
+            this["required"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CapabilityInputSource instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CapabilityInputSource {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new CapabilityInputSource($$parsedSource as Partial<CapabilityInputSource>);
+    }
+}
+
 /**
  * Provider never includes a stored credential in responses to the frontend.
  */
@@ -64,8 +179,8 @@ export class Provider {
      * Creates a new Provider instance from a string or object.
      */
     static createFrom($$source: any = {}): Provider {
-        const $$createField8_0 = $$createType0;
-        const $$createField9_0 = $$createType1;
+        const $$createField8_0 = $$createType4;
+        const $$createField9_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("extraBody" in $$parsedSource) {
             $$parsedSource["extraBody"] = $$createField8_0($$parsedSource["extraBody"]);
@@ -141,8 +256,8 @@ export class ProviderInput {
      * Creates a new ProviderInput instance from a string or object.
      */
     static createFrom($$source: any = {}): ProviderInput {
-        const $$createField8_0 = $$createType0;
-        const $$createField9_0 = $$createType1;
+        const $$createField8_0 = $$createType4;
+        const $$createField9_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("extraBody" in $$parsedSource) {
             $$parsedSource["extraBody"] = $$createField8_0($$parsedSource["extraBody"]);
@@ -156,6 +271,7 @@ export class ProviderInput {
 
 export class Settings {
     "providers": Provider[];
+    "capabilities": CapabilityConfig[];
     "activeProviderId": string;
     "revision": string;
 
@@ -163,6 +279,9 @@ export class Settings {
     constructor($$source: Partial<Settings> = {}) {
         if (!("providers" in $$source)) {
             this["providers"] = [];
+        }
+        if (!("capabilities" in $$source)) {
+            this["capabilities"] = [];
         }
         if (!("activeProviderId" in $$source)) {
             this["activeProviderId"] = "";
@@ -178,10 +297,14 @@ export class Settings {
      * Creates a new Settings instance from a string or object.
      */
     static createFrom($$source: any = {}): Settings {
-        const $$createField0_0 = $$createType3;
+        const $$createField0_0 = $$createType7;
+        const $$createField1_0 = $$createType8;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("providers" in $$parsedSource) {
             $$parsedSource["providers"] = $$createField0_0($$parsedSource["providers"]);
+        }
+        if ("capabilities" in $$parsedSource) {
+            $$parsedSource["capabilities"] = $$createField1_0($$parsedSource["capabilities"]);
         }
         return new Settings($$parsedSource as Partial<Settings>);
     }
@@ -189,6 +312,7 @@ export class Settings {
 
 export class SettingsInput {
     "providers": ProviderInput[];
+    "capabilities"?: CapabilityConfig[];
     "activeProviderId": string;
     "revision": string;
 
@@ -211,10 +335,14 @@ export class SettingsInput {
      * Creates a new SettingsInput instance from a string or object.
      */
     static createFrom($$source: any = {}): SettingsInput {
-        const $$createField0_0 = $$createType5;
+        const $$createField0_0 = $$createType10;
+        const $$createField1_0 = $$createType8;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("providers" in $$parsedSource) {
             $$parsedSource["providers"] = $$createField0_0($$parsedSource["providers"]);
+        }
+        if ("capabilities" in $$parsedSource) {
+            $$parsedSource["capabilities"] = $$createField1_0($$parsedSource["capabilities"]);
         }
         return new SettingsInput($$parsedSource as Partial<SettingsInput>);
     }
@@ -246,9 +374,14 @@ export class TestResult {
 }
 
 // Private type creation functions
-const $$createType0 = $Create.Map($Create.Any, $Create.Any);
-const $$createType1 = $Create.Map($Create.Any, $Create.Any);
-const $$createType2 = Provider.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = ProviderInput.createFrom;
-const $$createType5 = $Create.Array($$createType4);
+const $$createType0 = $Create.Array($Create.Any);
+const $$createType1 = CapabilityInputSource.createFrom;
+const $$createType2 = $Create.Array($$createType1);
+const $$createType3 = CapabilityConfig.createFrom;
+const $$createType4 = $Create.Map($Create.Any, $Create.Any);
+const $$createType5 = $Create.Map($Create.Any, $Create.Any);
+const $$createType6 = Provider.createFrom;
+const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = $Create.Array($$createType3);
+const $$createType9 = ProviderInput.createFrom;
+const $$createType10 = $Create.Array($$createType9);

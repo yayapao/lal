@@ -11,7 +11,8 @@ func newLLMStore(configPath string) *llm.Store {
 	return llm.NewStore(strings.TrimSuffix(configPath, filepath.Ext(configPath))+".llm.json", llm.Keychain{})
 }
 
-func (a *App) GetLLMSettings() (llm.Settings, error) { return a.llm.Get() }
+func (a *App) GetLLMSettings() (llm.Settings, error)          { return a.llm.Get() }
+func (a *App) GetLLMCapabilities() []llm.CapabilityDefinition { return llm.CapabilityDefinitions() }
 func (a *App) SaveLLMSettings(input llm.SettingsInput) (llm.Settings, error) {
 	return a.llm.Save(input)
 }

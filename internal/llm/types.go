@@ -22,15 +22,17 @@ type ProviderInput struct {
 }
 
 type Settings struct {
-	Providers        []Provider `json:"providers"`
-	ActiveProviderID string     `json:"activeProviderId"`
-	Revision         string     `json:"revision"`
+	Providers        []Provider         `json:"providers"`
+	Capabilities     []CapabilityConfig `json:"capabilities"`
+	ActiveProviderID string             `json:"activeProviderId"`
+	Revision         string             `json:"revision"`
 }
 
 type SettingsInput struct {
-	Providers        []ProviderInput `json:"providers"`
-	ActiveProviderID string          `json:"activeProviderId"`
-	Revision         string          `json:"revision"`
+	Providers        []ProviderInput    `json:"providers"`
+	Capabilities     []CapabilityConfig `json:"capabilities,omitempty"`
+	ActiveProviderID string             `json:"activeProviderId"`
+	Revision         string             `json:"revision"`
 }
 
 type TestResult struct {
@@ -50,9 +52,10 @@ type storedProvider struct {
 }
 
 type storedSettings struct {
-	Providers        []storedProvider `json:"providers"`
-	ActiveProviderID string           `json:"activeProviderId"`
-	Revision         string           `json:"revision"`
+	Providers        []storedProvider   `json:"providers"`
+	Capabilities     []CapabilityConfig `json:"capabilities,omitempty"`
+	ActiveProviderID string             `json:"activeProviderId"`
+	Revision         string             `json:"revision"`
 }
 
 func (s *Store) CancelTest(id string) {

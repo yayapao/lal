@@ -1,0 +1,11 @@
+.llm-capability-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.llm-capability-warning { color: var(--amber); }
+.llm-fields select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: #222; color: var(--text); font: inherit; font-size: 12px; }
+.llm-fields select:focus-visible { border-color: var(--accent); outline: 2px solid #a3bed833; outline-offset: 1px; }
+.llm-prompt-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+.llm-prompt-heading .text-button { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; color: var(--muted); font-size: 11px; }
+.llm-fields .llm-capability-prompt { font-family: inherit; line-height: 1.85; }
+.llm-input-sources { display: grid; gap: 13px; min-width: 0; margin: 14px 0 0; padding: 14px 15px; border: 1px solid var(--line); border-radius: 6px; }
+.llm-input-sources legend { padding: 0 6px; color: var(--text); font-size: 12px; font-weight: 550; }
+.llm-input-sources .llm-checkbox { line-height: 1.5; flex-wrap: wrap; }
+.llm-required-source { color: var(--faint); font-size: 10px; }

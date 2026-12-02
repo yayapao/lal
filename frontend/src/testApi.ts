@@ -1,6 +1,7 @@
 import {vi} from 'vitest';
 
 export const api = {
+    GetLLMCapabilities: vi.fn(),
     GetLLMSettings: vi.fn(),
     SaveLLMSettings: vi.fn(),
     TestLLMProvider: vi.fn(),

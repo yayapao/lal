@@ -13,7 +13,8 @@
 .llm-settings-header > svg { color: var(--muted); }
 .llm-settings-layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 0; }
 .llm-settings-nav { padding: 28px 14px; border-right: 1px solid var(--line); background: var(--panel); }
-.llm-settings-nav span { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 7px; background: var(--panel-hover); font-size: 13px; font-weight: 600; }
+.llm-settings-nav button { display: flex; align-items: center; gap: 11px; width: 100%; margin-bottom: 7px; padding: 12px 14px; border: 0; border-radius: 7px; color: var(--muted); background: none; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.llm-settings-nav button[aria-current="page"] { color: var(--text); background: var(--panel-hover); }
 .llm-settings-scroll { min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .llm-settings-content { width: min(100%, 840px); margin: 0 auto; padding: 30px 34px 44px; }
 .llm-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
@@ -68,8 +69,9 @@
 .llm-empty p { margin: 0 0 8px; }
 .titlebar-settings { --wails-draggable: no-drag; margin-left: 9px; }
 @media (max-width: 760px) {
-    .llm-settings-layout { grid-template-columns: 1fr; }
-    .llm-settings-nav { display: none; }
+    .llm-settings-layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .llm-settings-nav { display: flex; gap: 8px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .llm-settings-nav button { width: auto; margin: 0; padding: 9px 12px; font-size: 12px; }
     .llm-settings-content { padding: 22px 20px 32px; }
     .llm-provider-body { padding: 18px; }
 }

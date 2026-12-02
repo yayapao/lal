@@ -1,11 +1,13 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {CancelLLMTest, GetLLMSettings, SaveLLMSettings, TestLLMProvider} from '../../wailsjs/lal/app';
+import {CancelLLMTest, GetLLMCapabilities, GetLLMSettings, SaveLLMSettings, TestLLMProvider} from '../../wailsjs/lal/app';
+import type {CapabilityConfig, CapabilityDefinition} from '../../wailsjs/lal/internal/llm/models';
 import {newProvider, providerInput, settingsDraft} from '../llmSettings';
 import type {ProviderDraft, ProviderTest, SettingsDraft} from '../llmSettings';
 import {errorMessage} from '../utils';
 
 export function useLLMSettings() {
     const [draft, setDraft] = useState<SettingsDraft | null>(null);
+    const [definitions, setDefinitions] = useState<CapabilityDefinition[]>([]);
     const [baseline, setBaseline] = useState('');
     const [expanded, setExpanded] = useState<string[]>([]);
     const [tests, setTests] = useState<Record<string, ProviderTest>>({});
@@ -18,8 +20,10 @@ export function useLLMSettings() {
     const load = useCallback(async () => {
         setError('');
         try {
-            const next = settingsDraft(await GetLLMSettings());
+            const [settings, catalog] = await Promise.all([GetLLMSettings(), GetLLMCapabilities()]);
+            const next = settingsDraft(settings, catalog);
             if (!mounted.current) return;
+            setDefinitions(catalog);
             setDraft(next); setBaseline(JSON.stringify(next));
             setExpanded([next.activeProviderId || next.providers[0]?.id || '']);
         } catch (error) { if (mounted.current) setError(errorMessage(error)); }
@@ -59,7 +63,7 @@ export function useLLMSettings() {
         setTests({});
         setError(''); setSaving(true); setSaved(false);
         try {
-            const next = settingsDraft(await SaveLLMSettings({...draft, providers: draft.providers.map(providerInput)}));
+            const next = settingsDraft(await SaveLLMSettings({...draft, providers: draft.providers.map(providerInput)}), definitions);
             if (!mounted.current) return;
             setDraft(next); setBaseline(JSON.stringify(next)); setSaved(true); setTests({});
         } catch (error) { if (mounted.current) setError(errorMessage(error)); }
@@ -84,7 +88,11 @@ export function useLLMSettings() {
         const testID = pending.current.get(id);
         if (testID) void CancelLLMTest(testID).catch(() => {});
     };
-    return {draft, expanded, tests, error, saving, saved, dirty: !!draft && JSON.stringify(draft) !== baseline,
+    const updateCapability = (id: string, patch: Partial<CapabilityConfig>) => {
+        if (draft) change({...draft, capabilities: draft.capabilities.map(config => config.id === id ? {...config, ...patch} : config)});
+    };
+    return {draft, definitions, expanded, tests, error, saving, saved, dirty: !!draft && JSON.stringify(draft) !== baseline,
+        updateCapability,
         load, update, add, remove, save, test, cancelTest,
         setActive: (id: string) => draft && change({...draft, activeProviderId: draft.activeProviderId === id ? '' : id}),
         toggle: (id: string) => setExpanded(ids => ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id])};
