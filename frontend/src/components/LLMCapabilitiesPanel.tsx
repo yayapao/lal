@@ -2,6 +2,7 @@ import {ChevronDown, ChevronRight, RotateCcw} from 'lucide-react';
 import {useState} from 'react';
 import type {CapabilityConfig, CapabilityDefinition} from '../../wailsjs/lal/internal/llm/models';
 import type {SettingsDraft} from '../llmSettings';
+import Select from './Select';
 import '../styles/llm-capabilities.css';
 
 export default function LLMCapabilitiesPanel({draft, definitions, disabled, onChange}: {
@@ -32,11 +33,13 @@ export default function LLMCapabilitiesPanel({draft, definitions, disabled, onCh
                 {open && <fieldset className="llm-provider-body" id={`${prefix}-fields`} disabled={disabled}>
                     <div className="llm-fields">
                         <label htmlFor={`${prefix}-model`}>使用模型</label>
-                        <select id={`${prefix}-model`} value={config.providerId} onChange={event => onChange(config.id, {providerId: event.target.value})}>
-                            {config.providerId && !draft.providers.some(p => p.id === config.providerId) && <option value={config.providerId} disabled>所选连接已删除，请重新选择</option>}
-                            <option value="">跟随默认连接{draft.providers.find(p => p.id === draft.activeProviderId)?.model ? ` · ${draft.providers.find(p => p.id === draft.activeProviderId)!.model}` : '（未设置）'}</option>
-                            {draft.providers.map(provider => <option key={provider.id} value={provider.id}>{provider.name || '未命名连接'} · {provider.model || '未填写模型'}</option>)}
-                        </select>
+                        <Select id={`${prefix}-model`} label="使用模型" value={config.providerId} disabled={disabled}
+                            onChange={providerId => onChange(config.id, {providerId})} options={[
+                                ...(config.providerId && !draft.providers.some(p => p.id === config.providerId)
+                                    ? [{value: config.providerId, label: '所选连接已删除，请重新选择', disabled: true}] : []),
+                                {value: '', label: `跟随默认连接${draft.providers.find(p => p.id === draft.activeProviderId)?.model ? ` · ${draft.providers.find(p => p.id === draft.activeProviderId)!.model}` : '（未设置）'}`},
+                                ...draft.providers.map(provider => ({value: provider.id, label: `${provider.name || '未命名连接'} · ${provider.model || '未填写模型'}`})),
+                            ]}/>
                         <div className="llm-prompt-heading"><label htmlFor={`${prefix}-prompt`}>提示词</label>
                             <button className="text-button" type="button" onClick={() => onChange(config.id, {prompt: definition.default.prompt})}><RotateCcw size={12}/>恢复默认提示词</button></div>
                         <textarea id={`${prefix}-prompt`} className="llm-capability-prompt" rows={7} value={config.prompt} maxLength={20000} spellCheck={false}

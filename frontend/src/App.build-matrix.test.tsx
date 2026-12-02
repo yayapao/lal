@@ -4,6 +4,8 @@ import {beforeEach, expect, it} from 'vitest';
 import {alphaService, api} from './testApi';
 import type {BuildMatrix, BuildSelection} from './types';
 import App from './App';
+import GameBuildDialog from './components/GameBuildDialog';
+import {chooseOption} from './testSelect';
 
 const matrix: BuildMatrix = {
     command: 'python3 build.py --archive', outputRoot: 'dist/{distribution}/{advertising}',
@@ -29,9 +31,9 @@ it('combines four choices and builds without a preset or default command', async
     await user.click(await screen.findByRole('button', {name: '构建 Anti-Magic Gem'}));
     const dialog = screen.getByRole('dialog', {name: '构建 Anti-Magic Gem'});
     expect(within(dialog).getAllByRole('combobox')).toHaveLength(4);
-    await user.selectOptions(within(dialog).getByRole('combobox', {name: '系统'}), 'web');
-    await user.selectOptions(within(dialog).getByRole('combobox', {name: '发布平台'}), 'taptap');
-    await user.selectOptions(within(dialog).getByRole('combobox', {name: '语言'}), 'en');
+    await chooseOption(user, within(dialog).getByRole('combobox', {name: '系统'}), 'Web');
+    await chooseOption(user, within(dialog).getByRole('combobox', {name: '发布平台'}), 'TapTap');
+    await chooseOption(user, within(dialog).getByRole('combobox', {name: '语言'}), 'English');
     await waitFor(() => expect(within(dialog).getByLabelText('构建命令').textContent).toBe('build web taptap en none'));
     await user.click(within(dialog).getByRole('button', {name: '构建并打包'}));
     expect(api.BuildGameSelection).toHaveBeenCalledWith('amg', {system: 'web', distribution: 'taptap', language: 'en', advertising: 'none'});
@@ -45,12 +47,15 @@ it('keeps advertising independent and resets it for an unsupported system', asyn
     await user.click(await screen.findByRole('tab', {name: '游戏'}));
     const trigger = await screen.findByRole('button', {name: '构建 Anti-Magic Gem'});
     await user.click(trigger);
-    await user.selectOptions(screen.getByRole('combobox', {name: '系统'}), 'web');
-    await user.selectOptions(screen.getByRole('combobox', {name: '广告'}), 'taptap');
-    expect((screen.getByRole('combobox', {name: '发布平台'}) as HTMLSelectElement).value).toBe('standalone');
-    await user.selectOptions(screen.getByRole('combobox', {name: '系统'}), 'macos');
-    expect((screen.getByRole('combobox', {name: '广告'}) as HTMLSelectElement).value).toBe('none');
-    expect((screen.getByRole('option', {name: 'TapTap 广告'}) as HTMLOptionElement).disabled).toBe(true);
+    await chooseOption(user, screen.getByRole('combobox', {name: '系统'}), 'Web');
+    await chooseOption(user, screen.getByRole('combobox', {name: '广告'}), 'TapTap 广告');
+    expect(screen.getByRole('combobox', {name: '发布平台'})).toHaveProperty('textContent', '通用');
+    await chooseOption(user, screen.getByRole('combobox', {name: '系统'}), 'Mac');
+    expect(screen.getByRole('combobox', {name: '广告'})).toHaveProperty('textContent', '无广告');
+    await user.click(screen.getByRole('combobox', {name: '广告'}));
+    expect(screen.getByRole('option', {name: 'TapTap 广告'}).getAttribute('aria-disabled')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeTruthy();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
@@ -65,9 +70,25 @@ it('ignores a stale preview and blocks building after a preview error', async ()
     await user.click(await screen.findByRole('tab', {name: '游戏'}));
     await user.click(await screen.findByRole('button', {name: '构建 Anti-Magic Gem'}));
     expect((screen.getByRole('button', {name: '构建并打包'}) as HTMLButtonElement).disabled).toBe(true);
-    await user.selectOptions(screen.getByRole('combobox', {name: '系统'}), 'web');
+    await chooseOption(user, screen.getByRole('combobox', {name: '系统'}), 'Web');
     await screen.findByRole('alert');
     resolveOld({command: 'old-command', outputRoot: 'old'});
     await waitFor(() => expect(screen.getByLabelText('构建命令').textContent).toBe('命令不可用'));
     expect((screen.getByRole('button', {name: '构建并打包'}) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('keeps the preview and dropdown stable across runtime refreshes and reloads changed build configuration', async () => {
+    const user = userEvent.setup();
+    const view = render(<GameBuildDialog service={game} matrix={matrix} onClose={() => {}} onBuild={() => {}}/>);
+    await waitFor(() => expect(screen.getByLabelText('构建命令').textContent).toBe('build macos standalone zh none'));
+    const calls = api.PreviewGameBuild.mock.calls.length;
+    await user.click(screen.getByRole('combobox', {name: '广告'}));
+    const options = screen.getByRole('listbox');
+    view.rerender(<GameBuildDialog service={{...game}} matrix={structuredClone(matrix)} onClose={() => {}} onBuild={() => {}}/>);
+    await waitFor(() => expect(screen.getByLabelText('构建命令').textContent).toBe('build macos standalone zh none'));
+    expect(api.PreviewGameBuild).toHaveBeenCalledTimes(calls);
+    expect(screen.getByRole('listbox')).toBe(options);
+    await user.keyboard('{Escape}');
+    view.rerender(<GameBuildDialog service={game} matrix={{...matrix, command: 'new-build'}} onClose={() => {}} onBuild={() => {}}/>);
+    await waitFor(() => expect(api.PreviewGameBuild).toHaveBeenCalledTimes(calls + 1));
 });

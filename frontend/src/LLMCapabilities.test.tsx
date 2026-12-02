@@ -5,6 +5,7 @@ import type {Settings, SettingsInput} from '../wailsjs/lal/internal/llm/models';
 import {api} from './testApi';
 import {llmCapabilityFixtures} from './llmTestFixtures';
 import LLMSettings from './components/LLMSettings';
+import {chooseOption} from './testSelect';
 
 const initial = (): Settings => {
     const provider = {id: 'primary', name: '日常模型', mode: 'openai', endpoint: 'https://example.com/v1', model: 'first-model',
@@ -36,7 +37,7 @@ it('saves capability enablement, routing, prompt and input scope and restores th
     const user = await openCapabilities();
     expect(screen.getByText('0 / 2 已启用')).toBeTruthy();
     await user.click(screen.getByRole('switch', {name: '启用周报汇总'}));
-    await user.selectOptions(screen.getByLabelText('使用模型'), 'secondary');
+    await chooseOption(user, screen.getByLabelText('使用模型'), '周报模型 · second-model');
     fireEvent.change(screen.getByLabelText('提示词'), {target: {value: '按项目合并，突出交付结果'}});
     await user.click(screen.getByRole('checkbox', {name: '未提交变更'}));
     fireEvent.change(screen.getByLabelText('输入资料预算（字符）'), {target: {value: '16384'}});
@@ -49,7 +50,7 @@ it('saves capability enablement, routing, prompt and input scope and restores th
     view.unmount();
     render(<LLMSettings onClose={vi.fn()}/>);
     await openCapabilities();
-    expect(screen.getByLabelText('使用模型')).toHaveProperty('value', 'secondary');
+    expect(screen.getByLabelText('使用模型')).toHaveProperty('textContent', '周报模型 · second-model');
     expect(screen.getByLabelText('提示词')).toHaveProperty('value', saved.prompt);
     expect(screen.getByRole('checkbox', {name: '未提交变更'})).toHaveProperty('checked', true);
 });
@@ -74,7 +75,7 @@ it('keeps the staged diff mandatory for commit messages and allows other sources
 it('does not silently reassign a capability when its pinned model is deleted', async () => {
     render(<LLMSettings onClose={vi.fn()}/>);
     const user = await openCapabilities();
-    await user.selectOptions(screen.getByLabelText('使用模型'), 'secondary');
+    await chooseOption(user, screen.getByLabelText('使用模型'), '周报模型 · second-model');
     await user.click(screen.getByRole('button', {name: 'LLM 模型'}));
     const header = screen.getByRole('button', {name: /^周报模型.*OpenAI/});
     await user.click(header);
@@ -82,8 +83,11 @@ it('does not silently reassign a capability when its pinned model is deleted', a
     await user.click(card.getByRole('button', {name: '删除连接'}));
     await user.click(card.getByRole('button', {name: '确认删除'}));
     await user.click(screen.getByRole('button', {name: 'LLM 能力'}));
-    expect(screen.getByLabelText('使用模型')).toHaveProperty('value', 'secondary');
-    expect(screen.getByRole('option', {name: '所选连接已删除，请重新选择'})).toBeTruthy();
+    expect(screen.getByLabelText('使用模型')).toHaveProperty('textContent', '所选连接已删除，请重新选择');
+    await user.click(screen.getByLabelText('使用模型'));
+    expect(screen.getByRole('option', {name: '所选连接已删除，请重新选择'}).getAttribute('aria-disabled')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', {name: '设置'})).toBeTruthy();
     api.SaveLLMSettings.mockRejectedValueOnce(new Error('周报汇总：所选模型连接已不存在，请重新选择'));
     await user.click(screen.getByRole('button', {name: '保存配置'}));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', '周报汇总：所选模型连接已不存在，请重新选择');

@@ -3,6 +3,7 @@ import {useEffect, useId, useRef, useState} from 'react';
 import {PreviewGameBuild} from '../../wailsjs/lal/app';
 import type {BuildMatrix, BuildOption, BuildSelection, ServiceView} from '../types';
 import {errorMessage} from '../utils';
+import Select from './Select';
 
 const supported = (options: BuildOption[], system: string) => options.filter(option => !option.systems?.length || option.systems.includes(system));
 const first = (options: BuildOption[], system: string) => supported(options, system)[0]?.id ?? '';
@@ -18,14 +19,15 @@ export default function GameBuildDialog({service, matrix, onClose, onBuild}: {
     const [error, setError] = useState('');
     const dialog = useRef<HTMLDivElement>(null);
     const titleID = useId();
+    const matrixRevision = JSON.stringify(matrix);
     useEffect(() => {
         let current = true;
         setPreview(null); setError('');
         PreviewGameBuild(service.id, selection).then(value => { if (current) setPreview(value); })
             .catch(failure => { if (current) setError(errorMessage(failure)); });
         return () => { current = false; };
-    }, [service.id, matrix, selection]);
-    useEffect(() => { dialog.current?.querySelector('select')?.focus(); }, []);
+    }, [service.id, matrixRevision, selection]);
+    useEffect(() => { dialog.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus(); }, []);
     const change = (field: keyof BuildSelection, value: string) => {
         setPreview(null);
         setSelection(current => {
@@ -44,7 +46,7 @@ export default function GameBuildDialog({service, matrix, onClose, onBuild}: {
             onKeyDown={event => {
                 if (event.key === 'Escape') { event.preventDefault(); onClose(); }
                 if (event.key !== 'Tab') return;
-                const controls = Array.from(dialog.current!.querySelectorAll<HTMLElement>('button:not(:disabled), select'));
+                const controls = Array.from(dialog.current!.querySelectorAll<HTMLElement>('button:not(:disabled)'));
                 const index = controls.indexOf(document.activeElement as HTMLElement);
                 if (event.shiftKey && index === 0) { event.preventDefault(); controls.at(-1)?.focus(); }
                 if (!event.shiftKey && index === controls.length - 1) { event.preventDefault(); controls[0]?.focus(); }
@@ -54,14 +56,13 @@ export default function GameBuildDialog({service, matrix, onClose, onBuild}: {
             <div className="build-select-grid">
                 {([['system', '系统', matrix.systems], ['distribution', '发布平台', matrix.distributions],
                     ['language', '语言', matrix.languages], ['advertising', '广告', matrix.advertising]] as const).map(([field, label, options]) =>
-                    <label key={field}><span>{label}</span><select aria-label={label} value={selection[field]} onChange={event => change(field, event.target.value)}>
-                        {!selection[field] && <option value="">无可用选项</option>}
-                        {options.map(option => <option key={option.id} value={option.id} disabled={Boolean(option.systems?.length && !option.systems.includes(selection.system))}>{option.name}</option>)}
-                    </select></label>)}
+                    <label key={field}><span>{label}</span><Select label={label} value={selection[field]} onChange={value => change(field, value)}
+                        options={[...(!selection[field] ? [{value: '', label: '无可用选项', disabled: true}] : []),
+                            ...options.map(option => ({value: option.id, label: option.name, disabled: Boolean(option.systems?.length && !option.systems.includes(selection.system))}))]}/></label>)}
             </div>
             <div className="build-command-preview" aria-live="polite">
                 <span>构建命令</span><pre aria-label="构建命令">{preview?.command ?? (error ? '命令不可用' : '正在生成命令…')}</pre>
-                {preview && <div className="build-output-path"><span>产物目录</span><code>{preview.outputRoot}</code></div>}
+                <div className="build-output-path"><span>产物目录</span><code>{preview?.outputRoot || '—'}</code></div>
             </div>
             {error && <p role="alert" className="form-error">{error}</p>}
             <div className="dialog-actions"><button className="button secondary" type="button" onClick={onClose}>取消</button>

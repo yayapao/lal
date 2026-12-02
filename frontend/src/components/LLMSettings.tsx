@@ -18,6 +18,7 @@ export default function LLMSettings({onClose}: {onClose: () => void}) {
         const previous = document.activeElement as HTMLElement | null;
         root.current?.querySelector<HTMLButtonElement>('button')?.focus();
         const onKey = (event: KeyboardEvent) => {
+            if (document.querySelector('[data-slot="select-content"]')) return;
             if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); closeRef.current(); }
             if (event.key !== 'Tab') return;
             const controls = [...(root.current?.querySelectorAll<HTMLElement>('button, input, textarea, select, summary, [tabindex="0"]') ?? [])]
