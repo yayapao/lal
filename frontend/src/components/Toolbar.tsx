@@ -1,6 +1,7 @@
-import {Gamepad2, Plus, Search, ServerCog, Settings, X} from 'lucide-react';
+import {Plus, Search, ServerCog, Settings, X} from 'lucide-react';
 import {useEffect, useRef} from 'react';
 import type {AppModule} from '../types';
+import GamepadIcon from './GamepadIcon';
 
 export default function Toolbar({query, module, onModuleChange, onQueryChange, onAdd, onSettings}: {
     query: string; module: AppModule; onModuleChange: (module: AppModule) => void; onQueryChange: (value: string) => void; onAdd: () => void;
@@ -22,7 +23,7 @@ export default function Toolbar({query, module, onModuleChange, onQueryChange, o
             <button type="button" role="tab" aria-selected={module === 'service'} className={module === 'service' ? 'is-active' : ''}
                 onClick={() => onModuleChange('service')}><ServerCog size={14}/><span>服务</span></button>
             <button type="button" role="tab" aria-selected={module === 'game'} className={module === 'game' ? 'is-active' : ''}
-                onClick={() => onModuleChange('game')}><Gamepad2 size={14}/><span>游戏</span></button>
+                onClick={() => onModuleChange('game')}><GamepadIcon size={18}/><span>游戏</span></button>
         </div>
         <label className="search-field titlebar-search">
             <Search size={15}/>

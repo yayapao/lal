@@ -50,33 +50,6 @@ func readPackageInfo(directory string) *PackageInfo {
 	return result
 }
 
-var serviceIconExtensions = []string{".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".avif", ".ico"}
-
-func detectServiceIcon(directory string) string {
-	publicDir := filepath.Join(directory, "public")
-	entries, err := os.ReadDir(publicDir)
-	if err != nil {
-		return ""
-	}
-	filesByName := make(map[string]string, len(entries))
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		info, err := entry.Info()
-		if err != nil || !info.Mode().IsRegular() {
-			continue
-		}
-		filesByName[strings.ToLower(entry.Name())] = entry.Name()
-	}
-	for _, extension := range serviceIconExtensions {
-		if filename, found := filesByName["logo"+extension]; found {
-			return filepath.Join(publicDir, filename)
-		}
-	}
-	return ""
-}
-
 func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 }

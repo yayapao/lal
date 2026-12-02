@@ -1,0 +1,88 @@
+.games-pane {
+    --text: #27282d;
+    --muted: #646770;
+    --faint: #757982;
+    --canvas: #fff;
+    --panel: #f1f2f4;
+    --panel-raised: #fff;
+    --sidebar: #e60012;
+    --sidebar-raised: #fafafa;
+    --sidebar-selected: #fff;
+    --line: #dfe0e4;
+    --line-strong: #cdd0d5;
+    --accent: #cf0010;
+    --green: #16794b;
+    --amber: #8c5a00;
+    --red: #ba0010;
+    border-right-color: #ad0010;
+    color-scheme: light;
+}
+.games-pane .game-library-head { background: #e60012; border-bottom-color: #ffffff38; }
+.games-pane .game-library-head::after { display: none; }
+.games-pane .game-library-title > span { color: #fff; }
+.games-pane .game-title-line small { color: #ffe0e3; }
+.games-pane .game-library-stats > span { border-color: #ffffff45; }
+.games-pane .game-library-count { color: #fff; background: #bd0010; border-color: #ffffff45 !important; }
+.games-pane .game-running-count { color: #fff; background: #bd0010; }
+.games-pane .game-library-stats .status-dot { background: #72f1b1; box-shadow: none; }
+.games-pane .game-library-stats .icon-button { color: #fff; background: #bd0010; border-color: #ffffff45; }
+.games-pane .game-library-stats .icon-button:hover:not(:disabled) { background: #a9000e; }
+.games-pane .games-scroll { padding: 15px 12px 22px; scrollbar-color: #ffffff80 transparent; }
+.games-pane .game-card { --game-accent: #b90010; padding: 16px; border-color: #ffffffb3; background: #f8f8fa; box-shadow: 0 5px 16px #97000c38; }
+.games-pane .game-card:hover { border-color: #fff; background: #fff; transform: none; }
+.games-pane .game-card.is-selected { border-color: #fff; background: #fff; box-shadow: 0 0 0 2px #a9000e, 0 5px 16px #97000c38; }
+.games-pane .game-card:focus-visible { outline-color: #fff; }
+.games-pane .game-sequence { color: #7c8089; }
+.games-pane .game-card .project-icon { width: 48px; height: 48px; flex-basis: 48px; border-color: #dcdde1; border-radius: 12px; background: #f0f1f3; }
+.games-pane .game-card .project-logo { width: 46px; height: 46px; border-radius: 11px; }
+.games-pane .game-card .project-icon svg { width: 27px; height: 27px; }
+.games-pane .game-identity h3 { color: #222329; }
+.games-pane .game-menu { color: #656972; }
+.games-pane .game-menu:hover { color: #26282f; background: #ebecf0; }
+.games-pane .game-path, .games-pane .game-mode-hint { color: #6a6e77; }
+.games-pane .game-path.is-invalid, .games-pane .game-error { color: #b90010; }
+.games-pane .game-command { color: #454a55; }
+.games-pane .game-url { color: #12619a; }
+.games-pane .game-url:hover { color: #073c68; }
+.games-pane .game-usage { color: #16794b; }
+.games-pane .game-mode-switch { background: #eceef1; border-color: #d8dbe0; }
+.games-pane .game-mode-switch button { color: #656974; }
+.games-pane .game-mode-switch button[aria-pressed="true"] { color: #bd0010; background: #fff; box-shadow: 0 1px 3px #2222; }
+.games-pane .game-mode-switch button:hover:not(:disabled) { color: #bd0010; box-shadow: inset 0 0 0 1px #d5a2a8; }
+.games-pane .game-mode-switch button:focus-visible { outline-color: #e60012; }
+.games-pane .game-actions { grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; margin-top: 5px; }
+.games-pane .game-action { height: 31px; color: #484d57; background: #f2f3f5; border-color: #cdd0d5; font-size: 10px; }
+.games-pane .game-action:hover:not(:disabled) { color: #222329; background: #e7e9ee; border-color: #9298a4; transform: none; }
+.games-pane .game-action.start { color: #fff; border-color: #d40011; background: #e60012; }
+.games-pane .game-action.start:hover:not(:disabled) { color: #fff; border-color: #b90010; background: #c90010; }
+.games-pane .game-action.stop { color: #fff; border-color: #b90010; background: #c90010; box-shadow: none; }
+.games-pane .game-action.build { color: #aa0010; border-color: #e4a0a8; background: #fff5f6; }
+.games-pane .game-card .status-label { background: #f4f5f7; color: #666b75; }
+.games-pane .game-card .status-label.state-running { color: #16794b; background: #edf8f1; }
+.games-pane .game-card .status-label.state-building, .games-pane .game-card .status-label.state-built { color: #8c5a00; background: #fff8e8; }
+.games-pane .game-card .status-label.state-failed, .games-pane .game-card .status-label.state-conflict { color: #ba0010; background: #fff0f2; }
+.games-pane .godot-web-heading { color: #12619a; }
+.games-pane .godot-web-heading [role="status"], .games-pane .godot-web-location { color: #6a6e77; }
+.games-pane .godot-web.state-running [role="status"], .games-pane .godot-web.state-external [role="status"] { color: #16794b; }
+.games-pane .godot-web.state-failed [role="status"], .games-pane .godot-web-error { color: #b90010; }
+.games-pane .godot-web-location button { color: #12619a; }
+.games-pane .godot-web-location button:hover { color: #073c68; }
+.games-pane .godot-web-actions .game-action:first-child { color: #12619a; border-color: #a9c9df; background: #f0f7fc; }
+.games-pane .games-empty { border-color: #fff6; background: #fff; }
+.games-pane .games-empty::before { border-color: #e2e3e7; }
+.games-pane .games-empty-mark { color: #e60012; background: #fff0f2; border-color: #f4bec5; transform: none; }
+.games-pane .games-empty-mark i { background: #e60012; }
+.games-pane .games-empty-mark i:nth-of-type(2) { background: #00b8df; }
+.games-pane .games-empty-mark i:nth-of-type(3) { background: #878c96; }
+.games-pane .games-empty h2 { color: #222329; }
+.games-pane .games-empty p { color: #656974; }
+.games-pane .games-empty .button.primary { color: #fff; background: #e60012; }
+.games-pane .games-empty .button.primary:hover { background: #c90010; }
+.games-pane .game-loading { color: #fff; }
+.games-pane > .network-summary { --text: #fff; --muted: #ffe2e5; --line: #ffffff38; border-color: #ffffff38; background: #c90010; }
+.games-pane .network-copy:hover:not(:disabled) { background: #ad000e; }
+.games-pane .network-details-button { border-color: #ffffff59; color: #fff; background: #b90010; }
+.games-pane .network-details-button:hover { border-color: #fff; background: #a9000e; }
+.log-title .project-icon { width: 22px; height: 22px; flex-basis: 22px; border: 0; background: none; }
+.log-title .project-logo { width: 22px; height: 22px; border-radius: 5px; }
+.log-title .project-icon svg { width: 20px; height: 20px; }

@@ -202,7 +202,7 @@ function App() {
                     scriptBusy={scriptBusyId === selectedService?.id}
                     onRunScript={(service, scriptName) => void serviceActions.runPackageScript(service, scriptName)}
                     onStopScript={service => void serviceActions.stopPackageScript(service)}
-                    usage={selectedUsage} history={selectedResourceHistory}
+                    usage={selectedUsage} history={selectedResourceHistory} iconURL={selectedService ? iconURLs[selectedService.id] : undefined}
                     onOpenURL={service => void serviceActions.openServiceURL(service)} module={activeModule}/>}
             </main>
 

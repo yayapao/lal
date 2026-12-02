@@ -1,4 +1,4 @@
-import {render, screen, waitFor, within} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, expect, it} from 'vitest';
 import {alphaService, api} from './testApi';
@@ -25,13 +25,20 @@ beforeEach(() => {
 
 it('persists the launch mode and starts the selected command through the game entry', async () => {
     const user = userEvent.setup();
-    const releaseGame = {...game, launchMode: 'release', releaseCommand: "'dist/Game.app/Contents/MacOS/Game'"};
+    const releaseGame = {...game, iconPath: '/tmp/amg/assets/app/icon-512.png', iconVersion: '1', launchMode: 'release', releaseCommand: "'dist/Game.app/Contents/MacOS/Game'"};
+    api.GetServiceIcon.mockResolvedValue('data:image/png;base64,AAA');
     api.GetAppState.mockResolvedValue({services: [releaseGame], workspaces: [], configPath: '/tmp/lal.json', warning: ''});
     api.SetGameLaunchMode.mockImplementation(async (_id, mode) => {
         api.GetAppState.mockResolvedValue({services: [{...releaseGame, launchMode: mode}], workspaces: [], configPath: '/tmp/lal.json', warning: ''});
     });
     render(<App/>);
     await user.click(await screen.findByRole('tab', {name: '游戏'}));
+    const library = within(screen.getByRole('region', {name: '游戏列表'}));
+    const logo = library.getByRole('img', {name: 'Anti-Magic Gem：Godot'});
+    await waitFor(() => expect(logo.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAA'));
+    expect(screen.getByRole('tab', {name: '游戏'}).querySelector('svg.gamepad-color')).not.toBeNull();
+    fireEvent.error(logo.querySelector('img')!);
+    expect(library.getByRole('img', {name: 'Anti-Magic Gem：Godot'}).querySelector('svg.gamepad-color')).not.toBeNull();
     expect(await screen.findByRole('button', {name: '启动 正式版 Anti-Magic Gem'})).toBeDefined();
     await user.click(screen.getByRole('button', {name: 'Debug'}));
     await waitFor(() => expect(api.SetGameLaunchMode).toHaveBeenCalledWith('amg', 'debug'));

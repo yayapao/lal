@@ -1,5 +1,6 @@
-import {Atom, Box, Code2, Gamepad2, Package, TerminalSquare, Zap} from 'lucide-react';
-import type {ReactNode} from 'react';
+import {Atom, Box, Code2, Package, TerminalSquare, Zap} from 'lucide-react';
+import {useState, type ReactNode} from 'react';
+import GamepadIcon from './GamepadIcon';
 
 const projectTypeLabels: Record<string, string> = {
     nextjs: 'Next.js',
@@ -26,11 +27,12 @@ function NextMark() {
 }
 
 export default function ProjectIcon({projectType, projectName, iconURL}: {projectType?: string; projectName: string; iconURL?: string}) {
+    const [failedURL, setFailedURL] = useState('');
     const type = projectType || 'generic';
     const label = projectTypeLabels[type] ?? '项目';
-    if (iconURL) {
+    if (iconURL && iconURL !== failedURL) {
         return <span className={`project-icon project-icon-logo`} role="img" aria-label={`${projectName}：${label}`} title={label}>
-            <img className="project-logo" src={iconURL} alt="" draggable={false}/>
+            <img className="project-logo" src={iconURL} alt="" draggable={false} onError={() => setFailedURL(iconURL)}/>
         </span>;
     }
     let mark: ReactNode = <TerminalSquare size={17}/>;
@@ -39,7 +41,7 @@ export default function ProjectIcon({projectType, projectName, iconURL}: {projec
     else if (type === 'vite') mark = <Zap size={17}/>;
     else if (type === 'vue' || type === 'svelte' || type === 'angular') mark = <Code2 size={17}/>;
     else if (type === 'go' || type === 'rust') mark = <Box size={17}/>;
-    else if (type === 'godot' || type === 'unity' || type === 'phaser') mark = <Gamepad2 size={17}/>;
+    else if (type === 'godot' || type === 'unity' || type === 'phaser') mark = <GamepadIcon size={20}/>;
     else if (type === 'python' || type === 'node') mark = <Package size={17}/>;
     return <span className={`project-icon project-icon-${type}`} role="img" aria-label={`${projectName}：${label}`} title={label}>{mark}</span>;
 }

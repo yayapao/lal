@@ -10,9 +10,12 @@ import {gitCounts} from '../gitUtils';
 import {useLayoutEffect, useMemo, useRef} from 'react';
 import {analyzeBuildLogs, createRepairPrompt, failurePosition} from '../buildDiagnostics';
 import BuildFailureActions from './BuildFailureActions';
+import ProjectIcon from './ProjectIcon';
+import GamepadIcon from './GamepadIcon';
 
 export default function LogsPane({service, selectedTargetId, onSelectTarget, logs, logBlocks, autoScroll, onToggleAutoScroll, downloadingLogs, onDownloadLogs,
-    onClearLogs, scriptBusy, onRunScript, onStopScript, usage, history, onOpenURL, gitStatus, onOpenGit, module = 'service'}: {
+    onClearLogs, scriptBusy, onRunScript, onStopScript, usage, history, onOpenURL, gitStatus, onOpenGit, module = 'service', iconURL}: {
+    iconURL?: string;
     service: ServiceView | null;
     selectedTargetId: string;
     onSelectTarget: (id: string) => void;
@@ -49,7 +52,8 @@ export default function LogsPane({service, selectedTargetId, onSelectTarget, log
     }, [logs, autoScroll, service?.id, activeFilter]);
     return <section className="logs-pane" aria-label={`${noun}日志`}>
         <div className="log-heading">
-            <div className="log-title"><TerminalSquare size={17}/><span>{service?.name ?? `${noun}日志`}</span>{service && <StatusLabel service={service} compact/>}</div>
+            <div className="log-title">{module === 'game' ? service ? <ProjectIcon projectType={service.projectType} projectName={service.name} iconURL={iconURL}/> : <GamepadIcon size={20}/> : <TerminalSquare size={17}/>}
+                <span>{service?.name ?? `${noun}日志`}</span>{service && <StatusLabel service={service} compact/>}</div>
             <div className="log-actions">
                 {Boolean(service?.launchTargets?.length) && <select className={`target-log-select${activeFilter ? ' is-filtered' : ''}`} aria-label="日志进程" value={activeFilter} onChange={event => onSelectTarget(event.target.value)}><option value="">全部进程</option>{service?.targetViews?.map(target => <option key={target.id} value={target.id}>{target.name}</option>)}</select>}
                 {urlService?.url && <button className="log-url" type="button" onClick={() => void onOpenURL(urlService)} title={`打开 ${urlService.url}`}>

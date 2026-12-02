@@ -1,8 +1,10 @@
-import {Gamepad2, LibraryBig, LoaderCircle, Plus, RefreshCw} from 'lucide-react';
+import {LibraryBig, LoaderCircle, Plus, RefreshCw} from 'lucide-react';
 import type {ReactNode} from 'react';
 import GameCard from './GameCard';
+import GamepadIcon from './GamepadIcon';
 import type {BuildRequest, ResourceUsage, ServiceView} from '../types';
 import {isActive} from '../utils';
+import '../styles/games-theme.css';
 
 export default function GamesPane({loading, query, total, games, selectedId, busyIds, refreshing, iconURLs, resourceUsage, footer,
     onAdd, onRefresh, onSelect, onToggle, onBuild, onModeChange, onReveal, onOpenURL, onMenu, onWebChanged, onWebError}: {
@@ -18,7 +20,7 @@ export default function GamesPane({loading, query, total, games, selectedId, bus
     const running = games.filter(game => isActive(game) || ['running', 'external'].includes(game.godotWeb?.status ?? '') || (!game.port?.previewOnly && game.port?.matchesProject)).length;
     return <section className="games-pane" aria-label="游戏列表">
         <header className="game-library-head">
-            <div className="game-library-title"><span><Gamepad2 size={14}/>PLAY LIBRARY</span><div className="game-title-line"><strong>游戏库</strong><small>启动、预览、继续玩</small></div></div>
+            <div className="game-library-title"><span><GamepadIcon size={18}/>PLAY LIBRARY</span><div className="game-title-line"><strong>游戏库</strong><small>启动、预览、继续玩</small></div></div>
             <div className="game-library-stats"><span className="game-library-count"><b>{query ? `${games.length}/${total}` : String(total).padStart(2, '0')}</b> GAMES</span><span className="game-running-count"><i className="status-dot"/><b>{String(running).padStart(2, '0')}</b> RUNNING</span><button className="icon-button subtle" type="button" onClick={onRefresh} disabled={refreshing} aria-label="刷新游戏状态" title="刷新游戏状态"><RefreshCw className={refreshing ? 'spin' : ''} size={15}/></button></div>
         </header>
         <div className="games-scroll">
