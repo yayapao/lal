@@ -41,16 +41,34 @@ Games can also declare Release launch and build/export commands:
   "releaseCommand": "'dist/macos/Game.app/Contents/MacOS/Game'",
   "buildCommand": "python3 -u tools/build_release.py",
   "buildBeforeLaunch": true,
-  "buildProfiles": [
-    {"id": "mac-zh", "name": "Mac · 中文", "command": "python3 -u tools/build.py --platform macos --lang zh --archive"},
-    {"id": "web-en", "name": "Web · English", "command": "python3 -u tools/build.py --platform web --lang en --archive"}
-  ]
+  "buildMatrix": {
+    "command": "python3 -u tools/build.py --archive",
+    "outputRoot": "dist/packages/{distribution}/{advertising}",
+    "systems": [
+      {"id": "macos", "name": "macOS", "args": ["--platform", "macos"]},
+      {"id": "web", "name": "Web", "args": ["--platform", "web"]}
+    ],
+    "distributions": [
+      {"id": "standalone", "name": "通用", "args": ["--distribution", "standalone"]},
+      {"id": "taptap", "name": "TapTap", "args": ["--distribution", "taptap"]}
+    ],
+    "languages": [
+      {"id": "zh", "name": "中文", "args": ["--lang", "zh"]},
+      {"id": "en", "name": "English", "args": ["--lang", "en"]}
+    ],
+    "advertising": [
+      {"id": "none", "name": "无广告", "args": ["--ads-provider", "none"]},
+      {"id": "taptap", "name": "TapTap 广告", "args": ["--ads-provider", "taptap"], "systems": ["web"]}
+    ]
+  }
 }
 ```
 
 The Build button builds and exports without launching. With build-before-launch enabled, Release startup runs the build first and launches only after exit code 0. Failure or cancellation never launches the previous artifact. Debug runs source directly. Builds stream logs and can be cancelled; stop a running game before building separately. Project scripts decide whether unchanged artifacts can be reused.
 
-With `buildProfiles` configured, Build opens a menu of named export commands; selecting one runs it immediately without changing Release startup. Edit a game to add, rename or remove profiles, or use “从项目读取” to read only the profiles from `.lal.json`. A game supports up to 16 profiles, each with a unique ID and name and a command of up to 2,000 bytes. Builds for one game run one at a time. The active profile and actual command appear on the card and in logs. Existing configurations without profiles keep the single Build action. On the first upgrade from configuration version 8, valid project profiles are imported while saved startup commands remain intact.
+With `buildMatrix`, Build opens independent system, distribution, language and advertising selectors. LAL appends each selected option's `args` as separate shell arguments to `command`, then appends `--output-root`. Preview does not execute anything; “构建并打包” runs the generated command. `outputRoot` supports `{system}`, `{distribution}`, `{language}` and `{advertising}`, replaced with selected IDs. The project's build script implements argument flags and distribution rules; LAL has no built-in Godot or TapTap command presets. TapTap distribution and advertising are independent. Optional `systems` restricts an option to listed system IDs; changing systems resets unsupported choices, and execution validates them again.
+
+Edit a game to change the base command or output directory, or use “从项目读取” to refresh the four option lists from `.lal.json`. Each list supports 1–16 options with unique IDs (1–64 letters, digits, underscores or hyphens); generated commands may not exceed 2,000 bytes. Builds run one at a time, with the active combination and actual command in the card and logs. On upgrade, a valid project matrix replaces legacy profiles while startup settings remain intact; later project edits require an explicit reimport. Projects without a matrix retain legacy `buildProfiles` or the single default Build action.
 
 When adding a project, LAL reads `.lal.json` into the form; saved LAL settings take precedence afterward. Edit the game to change commands or build-before-launch. Declaring a build command without `buildBeforeLaunch` defaults to enabled. Detection only parses data; commands run only after the user clicks Build or Start.
 

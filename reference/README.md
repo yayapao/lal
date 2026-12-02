@@ -41,16 +41,34 @@ Monorepo 可在同一项目内声明多个进程，共用项目目录、Git 信�
   "releaseCommand": "'dist/macos/Game.app/Contents/MacOS/Game'",
   "buildCommand": "python3 -u tools/build_release.py",
   "buildBeforeLaunch": true,
-  "buildProfiles": [
-    {"id": "mac-zh", "name": "Mac · 中文", "command": "python3 -u tools/build.py --platform macos --lang zh --archive"},
-    {"id": "web-en", "name": "Web · English", "command": "python3 -u tools/build.py --platform web --lang en --archive"}
-  ]
+  "buildMatrix": {
+    "command": "python3 -u tools/build.py --archive",
+    "outputRoot": "dist/packages/{distribution}/{advertising}",
+    "systems": [
+      {"id": "macos", "name": "macOS", "args": ["--platform", "macos"]},
+      {"id": "web", "name": "Web", "args": ["--platform", "web"]}
+    ],
+    "distributions": [
+      {"id": "standalone", "name": "通用", "args": ["--distribution", "standalone"]},
+      {"id": "taptap", "name": "TapTap", "args": ["--distribution", "taptap"]}
+    ],
+    "languages": [
+      {"id": "zh", "name": "中文", "args": ["--lang", "zh"]},
+      {"id": "en", "name": "English", "args": ["--lang", "en"]}
+    ],
+    "advertising": [
+      {"id": "none", "name": "无广告", "args": ["--ads-provider", "none"]},
+      {"id": "taptap", "name": "TapTap 广告", "args": ["--ads-provider", "taptap"], "systems": ["web"]}
+    ]
+  }
 }
 ```
 
 “构建”按钮只执行构建并导出；勾选“正式启动前构建并导出”后，正式启动先执行构建，退出码为 0 才启动正式包。构建失败或取消时不启动旧包，Debug 直接运行源码。构建期间显示实时日志，可取消；需先停止游戏才能单独构建。构建是否复用未变化的产物由项目脚本决定。
 
-配置 `buildProfiles` 后，卡片的“构建”打开方案菜单，点击名称立即打包；这不会修改正式启动命令。编辑游戏可添加、改名、删除方案，或点击“从项目读取”只导入 `.lal.json` 中的方案。最多16项，每项 ID 与名称分别唯一，名称最多80字符、命令最多2000字节；同一游戏串行执行。卡片与日志显示当前方案及实际命令。不配置方案时保留单条构建按钮。配置版本8首次升级时会导入项目中的有效方案，并保留已保存的启动命令。
+配置 `buildMatrix` 后，“构建”打开四个独立选择：系统、发布平台、语言、广告。LAL 按选择顺序将每项 `args` 作为独立 shell 参数追加到基础 `command`，再追加 `--output-root`；生成命令只预览，不执行，确认“构建并打包”后才运行。`outputRoot` 可用 `{system}`、`{distribution}`、`{language}`、`{advertising}`，分别替换为所选 ID。参数标志与发布平台规则由项目自己的构建脚本实现，LAL 不内置 Godot 或 TapTap 命令。TapTap 发布与 TapTap 广告可以独立选择。选项的 `systems` 可限制适用系统，切换系统会重选不适用项，执行时再次校验。
+
+编辑游戏可修改基础命令和产物目录，通过“从项目读取”更新 `.lal.json` 的四组选项。每组支持 1–16 项，ID 唯一且为 1–64 位字母、数字、下划线或连字符；组合命令最多 2000 字节。同一游戏串行执行，卡片与日志显示当前组合及实际命令。升级时会从项目导入有效的组合配置，替换旧打包方案，保留正式启动配置；后续修改需手动重新读取。未配置组合构建的项目仍可使用 `buildProfiles` 名称／完整命令列表，或单条默认构建命令。
 
 首次添加项目时读取 `.lal.json` 并填入配置，确认保存后以 LAL 中的配置为准；编辑游戏可修改命令与启动前构建开关。声明构建命令而省略 `buildBeforeLaunch` 时默认开启。项目检测仅解析数据，不执行命令；命令只在用户点击构建或启动后执行。
 

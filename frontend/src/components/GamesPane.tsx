@@ -1,7 +1,7 @@
 import {Gamepad2, LibraryBig, LoaderCircle, Plus, RefreshCw} from 'lucide-react';
 import type {ReactNode} from 'react';
 import GameCard from './GameCard';
-import type {ResourceUsage, ServiceView} from '../types';
+import type {BuildRequest, ResourceUsage, ServiceView} from '../types';
 import {isActive} from '../utils';
 
 export default function GamesPane({loading, query, total, games, selectedId, busyIds, refreshing, iconURLs, resourceUsage, footer,
@@ -9,7 +9,7 @@ export default function GamesPane({loading, query, total, games, selectedId, bus
     loading: boolean; query: string; total: number; games: ServiceView[]; selectedId: string; busyIds: Set<string>; refreshing: boolean;
     iconURLs: Record<string, string>; resourceUsage: Record<string, ResourceUsage>; footer: ReactNode;
     onAdd: () => void; onRefresh: () => void; onSelect: (id: string) => void; onToggle: (game: ServiceView) => void;
-    onBuild: (game: ServiceView, profileID?: string) => void;
+    onBuild: (game: ServiceView, request?: BuildRequest) => void;
     onModeChange: (game: ServiceView, mode: 'release' | 'debug') => void;
     onReveal: (game: ServiceView) => void; onOpenURL: (game: ServiceView) => void;
     onMenu: (event: React.MouseEvent<HTMLButtonElement>, game: ServiceView) => void;

@@ -33,7 +33,7 @@ Port reachability and CPU / memory trends sit alongside the logs. When a build o
 
 ## A home for your game projects
 
-Godot, Unity and Phaser / Web games have their own library. Choose Debug or Release startup, optionally build before launching Release, or save named export profiles such as “macOS · 中文” and “Web · English” and run them from the Build menu.
+Godot, Unity and Phaser / Web games have their own library. Choose Debug or Release startup, optionally build before launching Release, or independently select the system, distribution, language and advertising, preview the generated command, then build the package.
 
 ![LAL game library with Debug and Release controls, named build profiles and build logs; demo projects and data](assets/readme/games.png)
 

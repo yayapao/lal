@@ -33,7 +33,7 @@ Web、API、Worker 往往要一起跑。LAL 把它们的启动入口、访问地
 
 ## 游戏开发也在这里
 
-Godot、Unity、Phaser / Web 游戏有独立的游戏库。选择 Debug 或正式启动，按需在正式启动前构建；也可以保存多套打包方案，例如「macOS · 中文」「Web · English」，从构建菜单直接执行。
+Godot、Unity、Phaser / Web 游戏有独立的游戏库。选择 Debug 或正式启动，按需在正式启动前构建；也可以分别选择系统、发布平台、语言与广告，预览组合生成的命令后构建打包。
 
 ![LAL 游戏库：正式与 Debug 启动、多套打包方案和构建日志，使用演示项目和数据](assets/readme/games.png)
 

@@ -80,7 +80,7 @@ func (m *serviceManager) BuildGameProfile(id, profileID string) error {
 	if profileID == "" {
 		return fmt.Errorf("请选择打包方案")
 	}
-	return m.startGameProcess(id, true, profileID)
+	return m.startGameProcess(id, true, profileID, nil)
 }
 
 func gameBuildCommand(service Service, profileID string) (string, string, error) {

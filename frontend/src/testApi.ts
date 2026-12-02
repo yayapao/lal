@@ -7,6 +7,8 @@ export const api = {
     StartLaunchTargets: vi.fn().mockResolvedValue(undefined),
     SetDefaultLaunchTargets: vi.fn().mockResolvedValue(undefined),
     BuildGame: vi.fn().mockResolvedValue(undefined),
+    BuildGameSelection: vi.fn().mockResolvedValue(undefined),
+    PreviewGameBuild: vi.fn(),
     BuildGameProfile: vi.fn().mockResolvedValue(undefined),
     ChooseDirectory: vi.fn(),
     ClearNextCache: vi.fn(),

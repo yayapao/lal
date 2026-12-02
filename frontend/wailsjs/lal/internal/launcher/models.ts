@@ -80,6 +80,133 @@ export class BatchResult {
 }
 
 /**
+ * BuildMatrix describes independent choices, never precomputed combinations.
+ */
+export class BuildMatrix {
+    "command": string;
+    "outputRoot": string;
+    "systems": BuildOption[];
+    "distributions": BuildOption[];
+    "languages": BuildOption[];
+    "advertising": BuildOption[];
+
+    /** Creates a new BuildMatrix instance. */
+    constructor($$source: Partial<BuildMatrix> = {}) {
+        if (!("command" in $$source)) {
+            this["command"] = "";
+        }
+        if (!("outputRoot" in $$source)) {
+            this["outputRoot"] = "";
+        }
+        if (!("systems" in $$source)) {
+            this["systems"] = [];
+        }
+        if (!("distributions" in $$source)) {
+            this["distributions"] = [];
+        }
+        if (!("languages" in $$source)) {
+            this["languages"] = [];
+        }
+        if (!("advertising" in $$source)) {
+            this["advertising"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new BuildMatrix instance from a string or object.
+     */
+    static createFrom($$source: any = {}): BuildMatrix {
+        const $$createField2_0 = $$createType4;
+        const $$createField3_0 = $$createType4;
+        const $$createField4_0 = $$createType4;
+        const $$createField5_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("systems" in $$parsedSource) {
+            $$parsedSource["systems"] = $$createField2_0($$parsedSource["systems"]);
+        }
+        if ("distributions" in $$parsedSource) {
+            $$parsedSource["distributions"] = $$createField3_0($$parsedSource["distributions"]);
+        }
+        if ("languages" in $$parsedSource) {
+            $$parsedSource["languages"] = $$createField4_0($$parsedSource["languages"]);
+        }
+        if ("advertising" in $$parsedSource) {
+            $$parsedSource["advertising"] = $$createField5_0($$parsedSource["advertising"]);
+        }
+        return new BuildMatrix($$parsedSource as Partial<BuildMatrix>);
+    }
+}
+
+export class BuildOption {
+    "id": string;
+    "name": string;
+    "args": string[];
+    "systems"?: string[];
+
+    /** Creates a new BuildOption instance. */
+    constructor($$source: Partial<BuildOption> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("args" in $$source)) {
+            this["args"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new BuildOption instance from a string or object.
+     */
+    static createFrom($$source: any = {}): BuildOption {
+        const $$createField2_0 = $$createType2;
+        const $$createField3_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("args" in $$parsedSource) {
+            $$parsedSource["args"] = $$createField2_0($$parsedSource["args"]);
+        }
+        if ("systems" in $$parsedSource) {
+            $$parsedSource["systems"] = $$createField3_0($$parsedSource["systems"]);
+        }
+        return new BuildOption($$parsedSource as Partial<BuildOption>);
+    }
+}
+
+export class BuildPreview {
+    "command": string;
+    "name": string;
+    "outputRoot": string;
+
+    /** Creates a new BuildPreview instance. */
+    constructor($$source: Partial<BuildPreview> = {}) {
+        if (!("command" in $$source)) {
+            this["command"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("outputRoot" in $$source)) {
+            this["outputRoot"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new BuildPreview instance from a string or object.
+     */
+    static createFrom($$source: any = {}): BuildPreview {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new BuildPreview($$parsedSource as Partial<BuildPreview>);
+    }
+}
+
+/**
  * BuildProfile is a named, standalone export command; it never changes startup.
  */
 export class BuildProfile {
@@ -108,6 +235,39 @@ export class BuildProfile {
     static createFrom($$source: any = {}): BuildProfile {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new BuildProfile($$parsedSource as Partial<BuildProfile>);
+    }
+}
+
+export class BuildSelection {
+    "system": string;
+    "distribution": string;
+    "language": string;
+    "advertising": string;
+
+    /** Creates a new BuildSelection instance. */
+    constructor($$source: Partial<BuildSelection> = {}) {
+        if (!("system" in $$source)) {
+            this["system"] = "";
+        }
+        if (!("distribution" in $$source)) {
+            this["distribution"] = "";
+        }
+        if (!("language" in $$source)) {
+            this["language"] = "";
+        }
+        if (!("advertising" in $$source)) {
+            this["advertising"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new BuildSelection instance from a string or object.
+     */
+    static createFrom($$source: any = {}): BuildSelection {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new BuildSelection($$parsedSource as Partial<BuildSelection>);
     }
 }
 
@@ -258,9 +418,9 @@ export class GitDetails {
      * Creates a new GitDetails instance from a string or object.
      */
     static createFrom($$source: any = {}): GitDetails {
-        const $$createField0_0 = $$createType3;
-        const $$createField2_0 = $$createType5;
-        const $$createField4_0 = $$createType7;
+        const $$createField0_0 = $$createType5;
+        const $$createField2_0 = $$createType7;
+        const $$createField4_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("status" in $$parsedSource) {
             $$parsedSource["status"] = $$createField0_0($$parsedSource["status"]);
@@ -585,7 +745,7 @@ export class NetworkSnapshot {
      * Creates a new NetworkSnapshot instance from a string or object.
      */
     static createFrom($$source: any = {}): NetworkSnapshot {
-        const $$createField1_0 = $$createType9;
+        const $$createField1_0 = $$createType11;
         const $$createField2_0 = $$createType2;
         const $$createField5_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
@@ -619,7 +779,7 @@ export class PackageInfo {
      * Creates a new PackageInfo instance from a string or object.
      */
     static createFrom($$source: any = {}): PackageInfo {
-        const $$createField4_0 = $$createType11;
+        const $$createField4_0 = $$createType13;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("scripts" in $$parsedSource) {
             $$parsedSource["scripts"] = $$createField4_0($$parsedSource["scripts"]);
@@ -712,6 +872,7 @@ export class ProjectDetection {
     "command": string;
     "buildCommand": string;
     "buildProfiles": BuildProfile[];
+    "buildMatrix"?: BuildMatrix | null;
     "buildBeforeLaunch": boolean;
     "releaseCommand": string;
     "url": string;
@@ -782,11 +943,12 @@ export class ProjectDetection {
      */
     static createFrom($$source: any = {}): ProjectDetection {
         const $$createField1_0 = $$createType2;
-        const $$createField2_0 = $$createType13;
-        const $$createField9_0 = $$createType15;
-        const $$createField14_0 = $$createType17;
-        const $$createField15_0 = $$createType2;
+        const $$createField2_0 = $$createType15;
+        const $$createField9_0 = $$createType17;
+        const $$createField10_0 = $$createType19;
+        const $$createField15_0 = $$createType21;
         const $$createField16_0 = $$createType2;
+        const $$createField17_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("monorepoEvidence" in $$parsedSource) {
             $$parsedSource["monorepoEvidence"] = $$createField1_0($$parsedSource["monorepoEvidence"]);
@@ -797,14 +959,17 @@ export class ProjectDetection {
         if ("buildProfiles" in $$parsedSource) {
             $$parsedSource["buildProfiles"] = $$createField9_0($$parsedSource["buildProfiles"]);
         }
+        if ("buildMatrix" in $$parsedSource) {
+            $$parsedSource["buildMatrix"] = $$createField10_0($$parsedSource["buildMatrix"]);
+        }
         if ("scripts" in $$parsedSource) {
-            $$parsedSource["scripts"] = $$createField14_0($$parsedSource["scripts"]);
+            $$parsedSource["scripts"] = $$createField15_0($$parsedSource["scripts"]);
         }
         if ("sources" in $$parsedSource) {
-            $$parsedSource["sources"] = $$createField15_0($$parsedSource["sources"]);
+            $$parsedSource["sources"] = $$createField16_0($$parsedSource["sources"]);
         }
         if ("warnings" in $$parsedSource) {
-            $$parsedSource["warnings"] = $$createField16_0($$parsedSource["warnings"]);
+            $$parsedSource["warnings"] = $$createField17_0($$parsedSource["warnings"]);
         }
         return new ProjectDetection($$parsedSource as Partial<ProjectDetection>);
     }
@@ -886,6 +1051,7 @@ export class ServiceInput {
     "command": string;
     "buildCommand"?: string;
     "buildProfiles"?: BuildProfile[];
+    "buildMatrix"?: BuildMatrix | null;
     "buildBeforeLaunch"?: boolean;
     "releaseCommand"?: string;
     "launchMode"?: string;
@@ -923,14 +1089,18 @@ export class ServiceInput {
      * Creates a new ServiceInput instance from a string or object.
      */
     static createFrom($$source: any = {}): ServiceInput {
-        const $$createField1_0 = $$createType13;
-        const $$createField8_0 = $$createType15;
+        const $$createField1_0 = $$createType15;
+        const $$createField8_0 = $$createType17;
+        const $$createField9_0 = $$createType19;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("launchTargets" in $$parsedSource) {
             $$parsedSource["launchTargets"] = $$createField1_0($$parsedSource["launchTargets"]);
         }
         if ("buildProfiles" in $$parsedSource) {
             $$parsedSource["buildProfiles"] = $$createField8_0($$parsedSource["buildProfiles"]);
+        }
+        if ("buildMatrix" in $$parsedSource) {
+            $$parsedSource["buildMatrix"] = $$createField9_0($$parsedSource["buildMatrix"]);
         }
         return new ServiceInput($$parsedSource as Partial<ServiceInput>);
     }
@@ -947,6 +1117,7 @@ export class ServiceView {
     "command": string;
     "buildCommand"?: string;
     "buildProfiles"?: BuildProfile[];
+    "buildMatrix"?: BuildMatrix | null;
     "buildBeforeLaunch"?: boolean;
     "releaseCommand"?: string;
     "launchMode"?: string;
@@ -1022,12 +1193,13 @@ export class ServiceView {
      * Creates a new ServiceView instance from a string or object.
      */
     static createFrom($$source: any = {}): ServiceView {
-        const $$createField1_0 = $$createType13;
-        const $$createField9_0 = $$createType15;
-        const $$createField15_0 = $$createType19;
-        const $$createField16_0 = $$createType1;
-        const $$createField17_0 = $$createType21;
-        const $$createField34_0 = $$createType23;
+        const $$createField1_0 = $$createType15;
+        const $$createField9_0 = $$createType17;
+        const $$createField10_0 = $$createType19;
+        const $$createField16_0 = $$createType23;
+        const $$createField17_0 = $$createType1;
+        const $$createField18_0 = $$createType25;
+        const $$createField35_0 = $$createType27;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("launchTargets" in $$parsedSource) {
             $$parsedSource["launchTargets"] = $$createField1_0($$parsedSource["launchTargets"]);
@@ -1035,17 +1207,20 @@ export class ServiceView {
         if ("buildProfiles" in $$parsedSource) {
             $$parsedSource["buildProfiles"] = $$createField9_0($$parsedSource["buildProfiles"]);
         }
+        if ("buildMatrix" in $$parsedSource) {
+            $$parsedSource["buildMatrix"] = $$createField10_0($$parsedSource["buildMatrix"]);
+        }
         if ("godotWeb" in $$parsedSource) {
-            $$parsedSource["godotWeb"] = $$createField15_0($$parsedSource["godotWeb"]);
+            $$parsedSource["godotWeb"] = $$createField16_0($$parsedSource["godotWeb"]);
         }
         if ("targetViews" in $$parsedSource) {
-            $$parsedSource["targetViews"] = $$createField16_0($$parsedSource["targetViews"]);
+            $$parsedSource["targetViews"] = $$createField17_0($$parsedSource["targetViews"]);
         }
         if ("packageInfo" in $$parsedSource) {
-            $$parsedSource["packageInfo"] = $$createField17_0($$parsedSource["packageInfo"]);
+            $$parsedSource["packageInfo"] = $$createField18_0($$parsedSource["packageInfo"]);
         }
         if ("port" in $$parsedSource) {
-            $$parsedSource["port"] = $$createField34_0($$parsedSource["port"]);
+            $$parsedSource["port"] = $$createField35_0($$parsedSource["port"]);
         }
         return new ServiceView($$parsedSource as Partial<ServiceView>);
     }
@@ -1072,7 +1247,7 @@ export class WorkspaceLayout {
      */
     static createFrom($$source: any = {}): WorkspaceLayout {
         const $$createField0_0 = $$createType2;
-        const $$createField1_0 = $$createType24;
+        const $$createField1_0 = $$createType28;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("workspaces" in $$parsedSource) {
             $$parsedSource["workspaces"] = $$createField0_0($$parsedSource["workspaces"]);
@@ -1088,25 +1263,29 @@ export class WorkspaceLayout {
 const $$createType0 = ServiceView.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $Create.Array($Create.Any);
-const $$createType3 = GitStatus.createFrom;
-const $$createType4 = GitChange.createFrom;
-const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = GitConfigEntry.createFrom;
+const $$createType3 = BuildOption.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = GitStatus.createFrom;
+const $$createType6 = GitChange.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = NetworkInterface.createFrom;
+const $$createType8 = GitConfigEntry.createFrom;
 const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = PackageScript.createFrom;
+const $$createType10 = NetworkInterface.createFrom;
 const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = LaunchTarget.createFrom;
+const $$createType12 = PackageScript.createFrom;
 const $$createType13 = $Create.Array($$createType12);
-const $$createType14 = BuildProfile.createFrom;
+const $$createType14 = LaunchTarget.createFrom;
 const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = ProjectScript.createFrom;
+const $$createType16 = BuildProfile.createFrom;
 const $$createType17 = $Create.Array($$createType16);
-const $$createType18 = GodotWebView.createFrom;
+const $$createType18 = BuildMatrix.createFrom;
 const $$createType19 = $Create.Nullable($$createType18);
-const $$createType20 = PackageInfo.createFrom;
-const $$createType21 = $Create.Nullable($$createType20);
-const $$createType22 = PortView.createFrom;
+const $$createType20 = ProjectScript.createFrom;
+const $$createType21 = $Create.Array($$createType20);
+const $$createType22 = GodotWebView.createFrom;
 const $$createType23 = $Create.Nullable($$createType22);
-const $$createType24 = $Create.Map($Create.Any, $Create.Any);
+const $$createType24 = PackageInfo.createFrom;
+const $$createType25 = $Create.Nullable($$createType24);
+const $$createType26 = PortView.createFrom;
+const $$createType27 = $Create.Nullable($$createType26);
+const $$createType28 = $Create.Map($Create.Any, $Create.Any);

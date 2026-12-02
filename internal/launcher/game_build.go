@@ -28,10 +28,10 @@ func (m *serviceManager) BuildGame(id string) error {
 }
 
 func (m *serviceManager) startManagedService(id string, buildOnly bool) error {
-	return m.startGameProcess(id, buildOnly, "")
+	return m.startGameProcess(id, buildOnly, "", nil)
 }
 
-func (m *serviceManager) startGameProcess(id string, buildOnly bool, profileID string) error {
+func (m *serviceManager) startGameProcess(id string, buildOnly bool, profileID string, selection *BuildSelection) error {
 	m.mu.Lock()
 	service, ok := m.serviceByIDLocked(id)
 	if !ok {
@@ -60,7 +60,13 @@ func (m *serviceManager) startGameProcess(id string, buildOnly bool, profileID s
 	var err error
 	status := "running"
 	if building {
-		command, buildName, err = gameBuildCommand(service, profileID)
+		if selection != nil {
+			var preview BuildPreview
+			preview, err = composeGameBuild(service, *selection)
+			command, buildName = preview.Command, preview.Name
+		} else {
+			command, buildName, err = gameBuildCommand(service, profileID)
+		}
 		status = "building"
 	}
 	if !buildOnly && err == nil {

@@ -4,7 +4,11 @@
 export {
     AppState,
     BatchResult,
+    BuildMatrix,
+    BuildOption,
+    BuildPreview,
     BuildProfile,
+    BuildSelection,
     GitChange,
     GitConfigEdit,
     GitConfigEntry,

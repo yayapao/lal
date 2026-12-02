@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	configVersion         = 11
+	configVersion         = 12
 	maxLogEntries         = 1200
 	maxCommandLength      = 1000
 	maxCleanCommandLength = 2000
@@ -41,6 +41,7 @@ type Service struct {
 	Command           string         `json:"command"`
 	BuildCommand      string         `json:"buildCommand,omitempty"`
 	BuildProfiles     []BuildProfile `json:"buildProfiles,omitempty"`
+	BuildMatrix       *BuildMatrix   `json:"buildMatrix,omitempty"`
 	BuildBeforeLaunch bool           `json:"buildBeforeLaunch,omitempty"`
 	ReleaseCommand    string         `json:"releaseCommand,omitempty"`
 	LaunchMode        string         `json:"launchMode,omitempty"`
@@ -58,6 +59,7 @@ type ServiceInput struct {
 	Command           string         `json:"command"`
 	BuildCommand      string         `json:"buildCommand,omitempty"`
 	BuildProfiles     []BuildProfile `json:"buildProfiles,omitempty"`
+	BuildMatrix       *BuildMatrix   `json:"buildMatrix,omitempty"`
 	BuildBeforeLaunch bool           `json:"buildBeforeLaunch,omitempty"`
 	ReleaseCommand    string         `json:"releaseCommand,omitempty"`
 	LaunchMode        string         `json:"launchMode,omitempty"`

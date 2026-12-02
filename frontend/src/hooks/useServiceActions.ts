@@ -3,6 +3,7 @@ import type {Dispatch, SetStateAction} from 'react';
 import {
     BuildGame,
     BuildGameProfile,
+    BuildGameSelection,
     ClearLogs,
     ClearNextCache,
     DeleteService,
@@ -19,7 +20,7 @@ import {
     StopService,
     StopServices,
 } from '../../wailsjs/lal/app';
-import type {BatchBusyState, DialogState, LogEntry, MenuState, OperationIssue, ServiceView} from '../types';
+import type {BatchBusyState, BuildRequest, DialogState, LogEntry, MenuState, OperationIssue, ServiceView} from '../types';
 import {errorMessage, isActive} from '../utils';
 
 type ServiceActionContext = {
@@ -90,12 +91,15 @@ export function useServiceActions(context: ServiceActionContext) {
         }
     };
 
-    const buildGame = async (service: ServiceView, profileID?: string) => {
-        if (!profileID && !service.buildCommand?.trim()) { setDialog({mode: 'edit', service}); return; }
+    const buildGame = async (service: ServiceView, request?: BuildRequest) => {
+        const profileID = typeof request === 'string' ? request : undefined;
+        const selection = typeof request === 'object' ? request : undefined;
+        if (!selection && !profileID && !service.buildCommand?.trim()) { setDialog({mode: 'edit', service}); return; }
         context.onSelectService(service.id);
         setBusyIds(current => new Set(current).add(service.id));
         try {
-            if (profileID) await BuildGameProfile(service.id, profileID);
+            if (selection) await BuildGameSelection(service.id, selection);
+            else if (profileID) await BuildGameProfile(service.id, profileID);
             else await BuildGame(service.id);
             const name = service.buildProfiles?.find(profile => profile.id === profileID)?.name;
             showToast(`${service.name} 开始构建并导出${name ? ` · ${name}` : ''}`);

@@ -7,7 +7,7 @@ import StatusLabel from './StatusLabel';
 import GameBuildButton from './GameBuildButton';
 import GodotWebPreview from './GodotWebPreview';
 import {displayURL, formatCPU, formatMemory, isActive, serviceVisualState} from '../utils';
-import type {ResourceUsage, ServiceView} from '../types';
+import type {BuildRequest, ResourceUsage, ServiceView} from '../types';
 
 const engineLabels: Record<string, string> = {
     godot: 'GODOT',
@@ -20,7 +20,7 @@ const engineLabels: Record<string, string> = {
 export default function GameCard({service, index, selected, busy, usage, iconURL, onSelect, onToggle, onBuild, onModeChange, onReveal, onOpenURL, onMenu, onWebChanged, onWebError}: {
     service: ServiceView; index: number; selected: boolean; busy: boolean; usage?: ResourceUsage; iconURL?: string;
     onSelect: () => void; onToggle: () => void; onReveal: () => void; onOpenURL: () => void;
-    onBuild: (profileID?: string) => void;
+    onBuild: (request?: BuildRequest) => void;
     onModeChange: (mode: 'release' | 'debug') => void;
     onMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
     onWebChanged: () => Promise<void>; onWebError: (message: string) => void;

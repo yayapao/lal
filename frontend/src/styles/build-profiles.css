@@ -11,3 +11,17 @@
 .game-build-menu button { min-height: 38px; }
 .game-build-menu button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-build-menu button:focus-visible { outline: 1px solid #f2c66d; outline-offset: -2px; background: rgba(242, 198, 109, .1); }
+.service-dialog.game-build-dialog { width: min(640px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
+.build-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 20px 0; }
+.build-select-grid label { display: grid; gap: 7px; min-width: 0; font-size: 12px; }
+.build-select-grid select { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text); background: var(--canvas); font: inherit; }
+.build-command-preview { padding: 14px 16px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .18); }
+.build-command-preview > span, .build-output-path > span { color: var(--muted); font-size: 11px; }
+.build-command-preview pre { margin: 10px 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; line-height: 1.8; }
+.build-output-path { display: grid; gap: 6px; }
+.build-output-path code { font-size: 11px; overflow-wrap: anywhere; }
+.build-matrix-summary { display: grid; gap: 8px; margin: 0; font-size: 11px; }
+.build-matrix-summary > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.build-matrix-summary dt { color: var(--muted); }
+.build-matrix-summary dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .build-select-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }

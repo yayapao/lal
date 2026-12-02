@@ -28,6 +28,10 @@ export function BuildGameProfile(id: string, profileID: string): $CancellablePro
     return $Call.ByID(1682324458, id, profileID);
 }
 
+export function BuildGameSelection(id: string, selection: launcher$0.BuildSelection): $CancellablePromise<void> {
+    return $Call.ByID(3562953665, id, selection);
+}
+
 export function ChooseDirectory(current: string): $CancellablePromise<string> {
     return $Call.ByID(3924319963, current);
 }
@@ -131,6 +135,15 @@ export function OpenServiceURL(id: string): $CancellablePromise<void> {
     return $Call.ByID(2973453681, id);
 }
 
+/**
+ * PreviewGameBuild uses exactly the same validation and composition as execution.
+ */
+export function PreviewGameBuild(id: string, selection: launcher$0.BuildSelection): $CancellablePromise<launcher$0.BuildPreview> {
+    return $Call.ByID(3101330419, id, selection).then(($result: any) => {
+        return $$createType11($result);
+    });
+}
+
 export function RestartService(id: string): $CancellablePromise<void> {
     return $Call.ByID(242694647, id);
 }
@@ -185,7 +198,7 @@ export function SetServiceWorkspace(id: string, workspace: string): $Cancellable
 
 export function StartAll(): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(1593724210).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -210,13 +223,13 @@ export function StartService(id: string): $CancellablePromise<void> {
 
 export function StartServices(ids: string[]): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(3622819563, ids).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
 export function StopAll(): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(1829082188).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -241,7 +254,7 @@ export function StopService(id: string): $CancellablePromise<void> {
 
 export function StopServices(ids: string[]): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(117000605, ids).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -271,4 +284,5 @@ const $$createType7 = launcher$0.NetworkSnapshot.createFrom;
 const $$createType8 = launcher$0.ResourceUsage.createFrom;
 const $$createType9 = $Create.Array($$createType8);
 const $$createType10 = launcher$0.GitDetails.createFrom;
-const $$createType11 = launcher$0.BatchResult.createFrom;
+const $$createType11 = launcher$0.BuildPreview.createFrom;
+const $$createType12 = launcher$0.BatchResult.createFrom;

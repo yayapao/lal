@@ -25,6 +25,7 @@ type ProjectDetection struct {
 	Command           string          `json:"command"`
 	BuildCommand      string          `json:"buildCommand"`
 	BuildProfiles     []BuildProfile  `json:"buildProfiles"`
+	BuildMatrix       *BuildMatrix    `json:"buildMatrix,omitempty"`
 	BuildBeforeLaunch bool            `json:"buildBeforeLaunch"`
 	ReleaseCommand    string          `json:"releaseCommand"`
 	URL               string          `json:"url"`
@@ -63,6 +64,7 @@ func (m *serviceManager) DetectProject(directory string) (ProjectDetection, erro
 		gameResult.ReleaseCommand = detectedReleaseCommand(directory)
 		gameResult.BuildCommand, gameResult.BuildBeforeLaunch = detectedGameBuild(directory)
 		applyDetectedBuildProfiles(&gameResult)
+		applyDetectedBuildMatrix(&gameResult)
 		if manifestURL != "" {
 			gameResult.URL = manifestURL
 		}
@@ -104,6 +106,7 @@ func (m *serviceManager) DetectProject(directory string) (ProjectDetection, erro
 	result.ReleaseCommand = detectedReleaseCommand(directory)
 	result.BuildCommand, result.BuildBeforeLaunch = detectedGameBuild(directory)
 	applyDetectedBuildProfiles(&result)
+	applyDetectedBuildMatrix(&result)
 	if manifestURL != "" {
 		result.URL = manifestURL
 	}

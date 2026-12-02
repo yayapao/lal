@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"syscall"
@@ -175,7 +176,7 @@ func uniqueIDs(ids []string) []string {
 
 func serviceEqual(left, right Service) bool {
 	return left.ID == right.ID && left.Name == right.Name && left.Module == right.Module && left.Category == right.Category && left.Workspace == right.Workspace && left.Directory == right.Directory && left.Command == right.Command &&
-		slices.Equal(left.LaunchTargets, right.LaunchTargets) && left.BuildCommand == right.BuildCommand && slices.Equal(left.BuildProfiles, right.BuildProfiles) && left.BuildBeforeLaunch == right.BuildBeforeLaunch && left.ReleaseCommand == right.ReleaseCommand && left.LaunchMode == right.LaunchMode && left.URL == right.URL && left.CleanCommand == right.CleanCommand
+		slices.Equal(left.LaunchTargets, right.LaunchTargets) && left.BuildCommand == right.BuildCommand && slices.Equal(left.BuildProfiles, right.BuildProfiles) && reflect.DeepEqual(left.BuildMatrix, right.BuildMatrix) && left.BuildBeforeLaunch == right.BuildBeforeLaunch && left.ReleaseCommand == right.ReleaseCommand && left.LaunchMode == right.LaunchMode && left.URL == right.URL && left.CleanCommand == right.CleanCommand
 }
 
 func normalizeModule(value string) string {

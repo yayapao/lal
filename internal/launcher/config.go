@@ -85,6 +85,11 @@ func (m *serviceManager) loadConfig() error {
 				service.BuildProfiles = profiles
 			}
 		}
+		if config.Version < 12 && service.Module == moduleGame && service.BuildMatrix == nil {
+			if matrix, err := detectedBuildMatrix(service.Directory); err == nil && matrix != nil {
+				service.BuildMatrix, service.BuildProfiles = matrix, nil
+			}
+		}
 		service.Workspace = strings.TrimSpace(service.Workspace)
 		service.URL = normalizeAccessURL(service.URL)
 		if strings.TrimSpace(service.CleanCommand) == "" {
@@ -154,6 +159,7 @@ func (input ServiceInput) service(id string) Service {
 		ReleaseCommand:    strings.TrimSpace(input.ReleaseCommand),
 		BuildCommand:      strings.TrimSpace(input.BuildCommand),
 		BuildProfiles:     normalizeBuildProfiles(input.BuildProfiles),
+		BuildMatrix:       input.BuildMatrix,
 		BuildBeforeLaunch: input.BuildBeforeLaunch,
 		LaunchMode:        strings.TrimSpace(input.LaunchMode),
 		URL:               normalizeAccessURL(input.URL),

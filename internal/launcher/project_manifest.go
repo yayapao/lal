@@ -16,6 +16,7 @@ type lalProjectManifest struct {
 	ReleaseCommand    string         `json:"releaseCommand"`
 	BuildCommand      string         `json:"buildCommand"`
 	BuildProfiles     []BuildProfile `json:"buildProfiles"`
+	BuildMatrix       *BuildMatrix   `json:"buildMatrix,omitempty"`
 	BuildBeforeLaunch *bool          `json:"buildBeforeLaunch"`
 }
 
