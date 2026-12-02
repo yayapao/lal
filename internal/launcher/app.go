@@ -3,6 +3,7 @@ package launcher
 import (
 	"context"
 	"fmt"
+	"lal/internal/llm"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -13,15 +14,16 @@ import (
 type App struct {
 	ctx     context.Context
 	desktop Desktop
+	llm     *llm.Store
 	*serviceManager
 }
 
 func NewApp() *App {
-	return &App{serviceManager: newServiceManager(defaultConfigPath())}
+	return newAppWithConfigPath(defaultConfigPath())
 }
 
 func newAppWithConfigPath(path string) *App {
-	return &App{serviceManager: newServiceManager(path)}
+	return &App{serviceManager: newServiceManager(path), llm: newLLMStore(path)}
 }
 
 func (a *App) ChooseDirectory(current string) (string, error) {

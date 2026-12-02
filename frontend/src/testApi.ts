@@ -1,6 +1,10 @@
 import {vi} from 'vitest';
 
 export const api = {
+    GetLLMSettings: vi.fn(),
+    SaveLLMSettings: vi.fn(),
+    TestLLMProvider: vi.fn(),
+    CancelLLMTest: vi.fn().mockResolvedValue(undefined),
     StartGodotWeb: vi.fn(),
     StopGodotWeb: vi.fn(),
     OpenGodotWeb: vi.fn(),

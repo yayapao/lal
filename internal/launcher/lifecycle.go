@@ -29,4 +29,4 @@ func HasRunningProcesses(app *App) bool {
 	}
 	return len(app.processes)+len(app.scriptProcesses) > 0
 }
-func Shutdown(app *App) { app.stopAllProcesses() }
+func Shutdown(app *App) { app.llm.CancelAll(); app.stopAllProcesses() }

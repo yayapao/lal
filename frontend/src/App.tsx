@@ -28,6 +28,7 @@ import ServiceToolbar from './components/ServiceToolbar';
 import NetworkPane from './components/NetworkPane';
 import NetworkSummary from './components/NetworkSummary';
 import WorkspaceManagerDialog from './components/WorkspaceManagerDialog';
+import LLMSettings from './components/LLMSettings';
 import {useResourceUsage} from './hooks/useResourceUsage';
 import {useServiceActions} from './hooks/useServiceActions';
 import {useServiceIcons} from './hooks/useServiceIcons';
@@ -40,6 +41,7 @@ import type {AppModule, ServiceCategory, BatchBusyState, DialogState, MenuState,
 import {needsDefaultStart, isActive, isStoppable} from './utils';
 
 function App() {
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const [activeModule, setActiveModule] = useState<AppModule>('service');
     const [serviceView, setServiceView] = useState<ServiceCategory>('standalone');
     const [query, setQuery] = useState('');
@@ -147,8 +149,8 @@ function App() {
     }, []);
 
     return (
-        <div className="app-shell">
-            <Toolbar query={query} module={activeModule} onModuleChange={changeModule} onQueryChange={setQuery} onAdd={() => setDialog({mode: 'create', module: activeModule})}/>
+        <><div className="app-shell" inert={settingsOpen}>
+            <Toolbar query={query} module={activeModule} onModuleChange={changeModule} onQueryChange={setQuery} onSettings={() => setSettingsOpen(true)} onAdd={() => setDialog({mode: 'create', module: activeModule})}/>
 
             <main className="workspace">
                 <div className="library-pane">
@@ -226,6 +228,7 @@ function App() {
                 onChange={workspaceManager.setDraft} onClose={workspaceManager.close} onSave={() => void workspaceManager.save()}/>}
             {toast && <Toast toast={toast}/>}
         </div>
+        {settingsOpen && <LLMSettings onClose={() => setSettingsOpen(false)}/>}</>
     );
 }
 

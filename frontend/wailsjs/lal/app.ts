@@ -13,6 +13,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as launcher$0 from "./internal/launcher/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as llm$0 from "./internal/llm/models.js";
 
 /**
  * BuildGame exports a fresh Release without launching it.
@@ -30,6 +33,10 @@ export function BuildGameProfile(id: string, profileID: string): $CancellablePro
 
 export function BuildGameSelection(id: string, selection: launcher$0.BuildSelection): $CancellablePromise<void> {
     return $Call.ByID(3562953665, id, selection);
+}
+
+export function CancelLLMTest(id: string): $CancellablePromise<void> {
+    return $Call.ByID(3294159242, id);
 }
 
 export function ChooseDirectory(current: string): $CancellablePromise<string> {
@@ -94,27 +101,33 @@ export function GetGitStatuses(): $CancellablePromise<launcher$0.GitStatus[]> {
     });
 }
 
+export function GetLLMSettings(): $CancellablePromise<llm$0.Settings> {
+    return $Call.ByID(1006106867).then(($result: any) => {
+        return $$createType5($result);
+    });
+}
+
 export function GetLogs(id: string): $CancellablePromise<launcher$0.LogEntry[]> {
     return $Call.ByID(1743981476, id).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType7($result);
     });
 }
 
 export function GetNetworkInfo(): $CancellablePromise<launcher$0.NetworkSnapshot> {
     return $Call.ByID(320838403).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType8($result);
     });
 }
 
 export function GetResourceUsage(): $CancellablePromise<launcher$0.ResourceUsage[]> {
     return $Call.ByID(2243838234).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType10($result);
     });
 }
 
 export function GetServiceGitDetails(id: string): $CancellablePromise<launcher$0.GitDetails> {
     return $Call.ByID(1789093584, id).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType11($result);
     });
 }
 
@@ -140,7 +153,7 @@ export function OpenServiceURL(id: string): $CancellablePromise<void> {
  */
 export function PreviewGameBuild(id: string, selection: launcher$0.BuildSelection): $CancellablePromise<launcher$0.BuildPreview> {
     return $Call.ByID(3101330419, id, selection).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -159,6 +172,12 @@ export function RevealService(id: string): $CancellablePromise<void> {
  */
 export function RunPackageScript(id: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(1268708897, id, name);
+}
+
+export function SaveLLMSettings(input: llm$0.SettingsInput): $CancellablePromise<llm$0.Settings> {
+    return $Call.ByID(4277419666, input).then(($result: any) => {
+        return $$createType5($result);
+    });
 }
 
 /**
@@ -198,7 +217,7 @@ export function SetServiceWorkspace(id: string, workspace: string): $Cancellable
 
 export function StartAll(): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(1593724210).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
     });
 }
 
@@ -223,13 +242,13 @@ export function StartService(id: string): $CancellablePromise<void> {
 
 export function StartServices(ids: string[]): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(3622819563, ids).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
     });
 }
 
 export function StopAll(): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(1829082188).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
     });
 }
 
@@ -254,7 +273,13 @@ export function StopService(id: string): $CancellablePromise<void> {
 
 export function StopServices(ids: string[]): $CancellablePromise<launcher$0.BatchResult> {
     return $Call.ByID(117000605, ids).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
+    });
+}
+
+export function TestLLMProvider(id: string, input: llm$0.ProviderInput): $CancellablePromise<llm$0.TestResult> {
+    return $Call.ByID(44376797, id, input).then(($result: any) => {
+        return $$createType14($result);
     });
 }
 
@@ -278,11 +303,13 @@ const $$createType1 = launcher$0.ProjectDetection.createFrom;
 const $$createType2 = launcher$0.AppState.createFrom;
 const $$createType3 = launcher$0.GitStatus.createFrom;
 const $$createType4 = $Create.Array($$createType3);
-const $$createType5 = launcher$0.LogEntry.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = launcher$0.NetworkSnapshot.createFrom;
-const $$createType8 = launcher$0.ResourceUsage.createFrom;
-const $$createType9 = $Create.Array($$createType8);
-const $$createType10 = launcher$0.GitDetails.createFrom;
-const $$createType11 = launcher$0.BuildPreview.createFrom;
-const $$createType12 = launcher$0.BatchResult.createFrom;
+const $$createType5 = llm$0.Settings.createFrom;
+const $$createType6 = launcher$0.LogEntry.createFrom;
+const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = launcher$0.NetworkSnapshot.createFrom;
+const $$createType9 = launcher$0.ResourceUsage.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = launcher$0.GitDetails.createFrom;
+const $$createType12 = launcher$0.BuildPreview.createFrom;
+const $$createType13 = launcher$0.BatchResult.createFrom;
+const $$createType14 = llm$0.TestResult.createFrom;

@@ -1,9 +1,10 @@
-import {Gamepad2, Plus, Search, ServerCog, X} from 'lucide-react';
+import {Gamepad2, Plus, Search, ServerCog, Settings, X} from 'lucide-react';
 import {useEffect, useRef} from 'react';
 import type {AppModule} from '../types';
 
-export default function Toolbar({query, module, onModuleChange, onQueryChange, onAdd}: {
+export default function Toolbar({query, module, onModuleChange, onQueryChange, onAdd, onSettings}: {
     query: string; module: AppModule; onModuleChange: (module: AppModule) => void; onQueryChange: (value: string) => void; onAdd: () => void;
+    onSettings: () => void;
 }) {
     const search = useRef<HTMLInputElement>(null);
     useEffect(() => {
@@ -29,5 +30,6 @@ export default function Toolbar({query, module, onModuleChange, onQueryChange, o
             {query ? <button type="button" onClick={() => onQueryChange('')} aria-label="清除搜索" title="清除搜索"><X size={14}/></button> : <kbd>⌘ F</kbd>}
         </label>
         <button className="button primary titlebar-add" type="button" onClick={onAdd} aria-label={`添加${noun}`}><Plus size={16}/>添加{noun}</button>
+        <button className="icon-button subtle titlebar-settings" type="button" onClick={onSettings} aria-label="设置" title="设置"><Settings size={17}/></button>
     </header>;
 }
