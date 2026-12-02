@@ -37,7 +37,7 @@ export default function LLMSettings({onClose}: {onClose: () => void}) {
                 <button type="button" aria-current={page === 'models' ? 'page' : undefined} onClick={() => setPage('models')}><Bot size={17}/>LLM 模型</button>
                 <button type="button" aria-current={page === 'capabilities' ? 'page' : undefined} onClick={() => setPage('capabilities')}><Sparkles size={17}/>LLM 能力</button>
             </nav>
-            <div className="llm-settings-scroll"><div className="llm-settings-content">
+            <div key={page} className="llm-settings-scroll"><div className="llm-settings-content">
                 {page === 'models' ? <>
                 <div className="llm-page-heading"><h2>LLM 模型</h2><button className="button secondary" type="button" disabled={!draft || saving || draft.providers.length >= 20}
                     onClick={settings.add}><Plus size={15}/>添加连接</button></div>

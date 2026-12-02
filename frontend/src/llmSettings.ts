@@ -11,8 +11,9 @@ export function providerDraft(provider: Provider): ProviderDraft {
 }
 
 export function settingsDraft(settings: Settings, definitions: CapabilityDefinition[]): SettingsDraft {
-    return {...settings, providers: settings.providers.map(providerDraft), capabilities: definitions.map(definition =>
-        settings.capabilities?.find(config => config.id === definition.id) ?? structuredClone(definition.default))};
+    const capabilities = definitions.map(definition => settings.capabilities?.find(config => config.id === definition.id) ?? structuredClone(definition.default));
+    capabilities.push(...(settings.capabilities ?? []).filter(config => !definitions.some(definition => definition.id === config.id)));
+    return {...settings, providers: settings.providers.map(providerDraft), capabilities};
 }
 
 export function newProvider(number: number): ProviderDraft {

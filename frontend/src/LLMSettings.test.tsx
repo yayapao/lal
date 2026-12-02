@@ -5,13 +5,15 @@ import type {Settings} from '../wailsjs/lal/internal/llm/models';
 import {api} from './testApi';
 import LLMSettings from './components/LLMSettings';
 import App from './App';
+import {llmCapabilityFixtures} from './llmTestFixtures';
 
-const initial = (): Settings => ({revision: 'revision-1', activeProviderId: 'primary', providers: [{id: 'primary', name: '工作模型', mode: 'openai',
+const initial = (): Settings => ({revision: 'revision-1', activeProviderId: 'primary', capabilities: [], providers: [{id: 'primary', name: '工作模型', mode: 'openai',
     endpoint: 'https://example.com/v1', model: 'example-model', contextChars: 131072, timeoutSeconds: 120, streaming: true,
     hasApiKey: true, extraBody: {}, headers: {}}]});
 
 beforeEach(() => {
     api.GetLLMSettings.mockResolvedValue(initial());
+    api.GetLLMCapabilities.mockResolvedValue(llmCapabilityFixtures());
     api.CancelLLMTest.mockResolvedValue(undefined);
     api.TestLLMProvider.mockResolvedValue({reply: 'OK', elapsedMs: 27});
     api.SaveLLMSettings.mockImplementation(async input => ({...input, revision: 'revision-2', providers: input.providers.map((p: {apiKey: string; clearApiKey: boolean; hasApiKey: boolean}) =>
