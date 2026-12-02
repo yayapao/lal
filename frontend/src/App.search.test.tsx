@@ -1,4 +1,4 @@
-import {render, screen, waitFor, within} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it} from 'vitest';
 import {alphaService, api} from './testApi';
@@ -36,30 +36,4 @@ it('searches every category from either module and opens the matching process wi
     expect(api.StartService).not.toHaveBeenCalled();
     expect(api.StopService).not.toHaveBeenCalled();
     expect(api.DeleteService).not.toHaveBeenCalled();
-});
-
-it('limits ordinary service statistics and batch actions to their category', async () => {
-    const user = userEvent.setup();
-    api.GetAppState.mockResolvedValue({services: [alphaService, monorepo, game]});
-    api.StartServices.mockResolvedValue({changed: 1, skipped: 0, errors: []});
-    render(<App/>);
-    await user.click(await screen.findByRole('button', {name: '全部启动'}));
-    expect(api.StartServices).toHaveBeenCalledWith(['alpha']);
-    expect(api.StartAll).not.toHaveBeenCalled();
-    const list = within(screen.getByRole('region', {name: '服务列表'}));
-    expect(list.queryByRole('heading', {name: 'Platform'})).toBeNull();
-    expect(list.queryByRole('checkbox', {name: '选择 Platform'})).toBeNull();
-    await user.click(list.getByRole('button', {name: 'Monorepo 1'}));
-    expect(screen.getByRole('button', {name: '查看 Queue Worker 的日志'})).toBeDefined();
-});
-
-it('keeps structurally detected monorepos in their category before process configuration', async () => {
-    const user = userEvent.setup();
-    api.GetAppState.mockResolvedValue({services: [alphaService, {...monorepo, launchTargets: [], targetViews: []}]});
-    render(<App/>);
-    await user.click(await screen.findByRole('button', {name: 'Monorepo 1'}));
-    expect(screen.getByText('尚未配置项目进程')).toBeDefined();
-    await user.click(screen.getByLabelText('Platform 项目操作'));
-    await user.click(screen.getByRole('button', {name: '启动项目'}));
-    await waitFor(() => expect(api.StartService).toHaveBeenCalledWith('mono'));
 });

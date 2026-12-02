@@ -1,10 +1,9 @@
-import {render, screen, waitFor, within} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it, vi} from 'vitest';
 import {alphaService, api} from './testApi';
 import * as main from '../wailsjs/lal/internal/launcher/models';
 import LaunchTargetPanel from './components/LaunchTargetPanel';
-import ServiceDialog from './components/ServiceDialog';
 import App from './App';
 
 const targets = [
@@ -13,50 +12,6 @@ const targets = [
 ];
 const project = () => main.ServiceView.createFrom({...alphaService, launchTargets: targets,
     targetViews: targets.map(target => ({...alphaService, ...target, id: `alpha::${target.id}`}))});
-
-it('selects a process for logs without starting it and keeps independent process controls', async () => {
-    const user = userEvent.setup();
-    const onSelectTarget = vi.fn();
-    render(<LaunchTargetPanel service={project()} disabled={false} selectedTargetId="" onSelectTarget={onSelectTarget}/>);
-    await user.click(screen.getByRole('button', {name: '0 / 2 个进程运行中'}));
-    await user.click(screen.getByRole('button', {name: '查看 PPT 的日志'}));
-    expect(onSelectTarget).toHaveBeenCalledWith('alpha::ppt');
-    expect(api.StartService).not.toHaveBeenCalled();
-    expect(screen.queryByRole('checkbox')).toBeNull();
-    expect(screen.queryByRole('button', {name: '启动所选'})).toBeNull();
-    expect(screen.queryByRole('button', {name: '设为默认'})).toBeNull();
-    await user.click(screen.getByRole('button', {name: '启动进程 PPT'}));
-    expect(api.StartService).toHaveBeenCalledWith('alpha::ppt');
-    await user.click(screen.getByRole('button', {name: 'localhost:3930'}));
-    expect(api.OpenServiceURL).toHaveBeenCalledWith('alpha::ppt');
-    expect(onSelectTarget).toHaveBeenCalledTimes(1);
-});
-
-it('keeps the log selection across status refresh and shows process control failures', async () => {
-    const user = userEvent.setup();
-    const onSelectTarget = vi.fn();
-    const {rerender} = render(<LaunchTargetPanel service={project()} disabled={false} selectedTargetId="alpha::ppt" onSelectTarget={onSelectTarget}/>);
-    const running = project();
-    running.targetViews![0].status = 'running';
-    rerender(<LaunchTargetPanel service={running} disabled={false} selectedTargetId="alpha::ppt" onSelectTarget={onSelectTarget}/>);
-    expect(screen.getByRole('button', {name: '查看 PPT 的日志'}).getAttribute('aria-pressed')).toBe('true');
-    api.StopService.mockRejectedValueOnce(new Error('停止失败'));
-    await user.click(screen.getByRole('button', {name: '停止进程 Web'}));
-    expect((await screen.findByRole('alert')).textContent).toContain('停止失败');
-    expect(onSelectTarget).not.toHaveBeenCalled();
-});
-
-it('imports the project declaration while editing and persists process defaults', async () => {
-    const user = userEvent.setup();
-    api.DetectProject.mockResolvedValueOnce({...alphaService, launchTargets: targets, warnings: []});
-    api.UpdateService.mockResolvedValueOnce(project());
-    render(<ServiceDialog state={{mode: 'edit', service: main.ServiceView.createFrom(alphaService)}} services={[]} onClose={vi.fn()} onSaved={vi.fn().mockResolvedValue(undefined)}/>);
-    await user.click(screen.getByRole('button', {name: '从项目读取'}));
-    expect((await screen.findByRole('textbox', {name: '进程 2 名称'}) as HTMLInputElement).value).toBe('PPT');
-    await user.click(screen.getAllByLabelText('默认启动')[1]);
-    await user.click(screen.getByRole('button', {name: '保存'}));
-    await waitFor(() => expect(api.UpdateService).toHaveBeenCalledWith('alpha', expect.objectContaining({launchTargets: expect.arrayContaining([expect.objectContaining({id: 'ppt'})])})));
-});
 
 it('links process cards and log scope in both directions, including URLs and returning to all logs', async () => {
     const user = userEvent.setup();

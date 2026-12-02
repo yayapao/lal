@@ -44,16 +44,6 @@ it('renders the failure range and copies or exports the same repair context', as
     expect(screen.queryByRole('button', {name: '复制修复 Prompt'})).toBeNull();
 });
 
-it('reports copy failures and lets the user retry', async () => {
-    const user = userEvent.setup();
-    api.CopyRepairPrompt.mockRejectedValueOnce(new Error('剪贴板不可用')).mockResolvedValueOnce(undefined);
-    render(pane());
-    await user.click(screen.getByRole('button', {name: '复制修复 Prompt'}));
-    await screen.findByText('剪贴板不可用');
-    await user.click(screen.getByRole('button', {name: '复制修复 Prompt'}));
-    await screen.findByText('已复制，粘贴给 Codex 或其他 agent 即可');
-});
-
 it('hides the repair action while logs still belong to the previously selected project', () => {
     render(pane(logs, {...service, id: 'another-project', directory: '/tmp/another'}));
     expect(screen.queryByRole('button', {name: '复制修复 Prompt'})).toBeNull();

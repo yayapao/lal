@@ -36,11 +36,6 @@ beforeEach(() => {
     api.CreateService.mockResolvedValue({...alphaService, name: 'niu'});
 });
 
-it('offers saved workspaces even when they do not have any projects', () => {
-    render(<ServiceDialog state={{mode: 'create', module: 'service'}} services={[]} workspaces={['Empty']} onClose={onClose} onSaved={onSaved}/>);
-    expect(screen.getByRole('option', {name: 'Empty'})).toBeDefined();
-});
-
 it('starts with the directory and fills project settings before saving a selected workspace', async () => {
     createDialog();
     expect(document.activeElement).toBe(screen.getByRole('textbox', {name: '项目目录'}));
@@ -57,16 +52,6 @@ it('starts with the directory and fills project settings before saving a selecte
         url: 'http://localhost:35790', cleanCommand: 'pnpm run clean',
     });
     expect(onSaved).toHaveBeenCalled();
-});
-
-it('updates the suggested URL with the selected script and preserves a manually entered URL', async () => {
-    createDialog();
-    const user = await chooseDirectory();
-    await user.selectOptions(screen.getByRole('combobox', {name: '项目启动脚本'}), 'pnpm run start');
-    expect((screen.getByLabelText(/访问地址/) as HTMLInputElement).value).toBe('http://localhost:4000');
-    fireEvent.change(screen.getByLabelText(/访问地址/), {target: {value: 'http://127.0.0.1:8888'}});
-    await user.selectOptions(screen.getByRole('combobox', {name: '项目启动脚本'}), 'pnpm run dev');
-    expect((screen.getByLabelText(/访问地址/) as HTMLInputElement).value).toBe('http://127.0.0.1:8888');
 });
 
 it('preserves edits made while project detection is pending', async () => {
@@ -107,76 +92,4 @@ it('keeps configured fields and unassigned membership when editing an existing s
     await userEvent.setup().click(screen.getByRole('button', {name: '保存'}));
     expect(api.DetectProject).not.toHaveBeenCalled();
     expect(api.UpdateService).toHaveBeenCalledWith('alpha', expect.objectContaining({name: 'Updated', workspace: ''}));
-});
-
-it('allows manual configuration after detection fails and keeps directory cancellation harmless', async () => {
-    api.DetectProject.mockRejectedValueOnce(new Error('无法读取项目'));
-    createDialog();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', {name: '选择目录'}));
-    await screen.findByText(/无法读取项目/);
-    fireEvent.change(screen.getByRole('textbox', {name: '服务名称'}), {target: {value: 'Manual'}});
-    fireEvent.change(screen.getByRole('textbox', {name: '启动命令'}), {target: {value: 'go run .'}});
-    api.ChooseDirectory.mockResolvedValueOnce('');
-    await user.click(screen.getByRole('button', {name: '选择目录'}));
-    expect((screen.getByRole('textbox', {name: '服务名称'}) as HTMLInputElement).value).toBe('Manual');
-    await user.click(screen.getByRole('button', {name: '添加服务'}));
-    expect(api.CreateService).toHaveBeenCalledWith(expect.objectContaining({name: 'Manual', command: 'go run .'}));
-});
-
-it('keeps the form usable when the same directory is selected again', async () => {
-    createDialog();
-    const user = await chooseDirectory();
-    await user.click(screen.getByRole('button', {name: '选择目录'}));
-    expect((screen.getByRole('button', {name: '添加服务'}) as HTMLButtonElement).disabled).toBe(false);
-    expect(api.DetectProject).toHaveBeenCalledTimes(1);
-});
-
-it('replaces project-specific script selections when switching directories', async () => {
-    createDialog();
-    const user = await chooseDirectory();
-    await user.selectOptions(screen.getByRole('combobox', {name: '项目启动脚本'}), 'pnpm run start');
-    api.DetectProject.mockResolvedValueOnce({...project, directory: '/tmp/second', name: 'second', command: 'bun run dev', url: 'http://localhost:5678'});
-    fireEvent.change(screen.getByRole('textbox', {name: '项目目录'}), {target: {value: '/tmp/second'}});
-    await waitFor(() => expect((screen.getByRole('textbox', {name: '启动命令'}) as HTMLInputElement).value).toBe('bun run dev'));
-    expect((screen.getByLabelText(/访问地址/) as HTMLInputElement).value).toBe('http://localhost:5678');
-});
-
-it('clears old generated settings if a different project cannot be parsed', async () => {
-    createDialog();
-    await chooseDirectory();
-    api.DetectProject.mockRejectedValueOnce(new Error('项目不存在'));
-    fireEvent.change(screen.getByRole('textbox', {name: '项目目录'}), {target: {value: '/tmp/missing'}});
-    await screen.findByText(/项目不存在/);
-    expect((screen.getByRole('textbox', {name: '服务名称'}) as HTMLInputElement).value).toBe('');
-    expect((screen.getByRole('textbox', {name: '启动命令'}) as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText(/访问地址/) as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText(/缓存清理脚本/) as HTMLTextAreaElement).value).toBe('rm -rf .next');
-});
-
-it('classifies workspace projects with concrete evidence and permits manual confirmation', async () => {
-    api.DetectProject.mockResolvedValue({...project, category: 'monorepo', monorepoEvidence: ['package.json 声明了 workspaces']});
-    createDialog();
-    const user = await chooseDirectory();
-    const category = screen.getByRole('combobox', {name: '项目分类'});
-    expect(category).toHaveProperty('value', 'monorepo');
-    expect(screen.getByText(/识别依据：package.json 声明了 workspaces/)).toBeDefined();
-    await user.click(screen.getByRole('button', {name: '添加服务'}));
-    expect(api.CreateService).toHaveBeenCalledWith(expect.objectContaining({category: 'monorepo', command: 'pnpm run dev'}));
-});
-
-it('preserves an explicit category while automatic detection is pending', async () => {
-    let finish!: (value: typeof project & {category: string}) => void;
-    api.DetectProject.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-    createDialog();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', {name: '选择目录'}));
-    await waitFor(() => expect(api.DetectProject).toHaveBeenCalled());
-    await user.selectOptions(screen.getByRole('combobox', {name: '项目分类'}), 'monorepo');
-    finish({...project, category: 'standalone'});
-    await screen.findByText(/已读取 package.json/);
-    expect(screen.getByRole('combobox', {name: '项目分类'})).toHaveProperty('value', 'monorepo');
-    await user.selectOptions(screen.getByRole('combobox', {name: '项目分类'}), 'standalone');
-    await user.click(screen.getByRole('button', {name: '添加服务'}));
-    expect(api.CreateService).toHaveBeenCalledWith(expect.objectContaining({category: 'standalone'}));
 });

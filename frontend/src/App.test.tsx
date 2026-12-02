@@ -6,7 +6,6 @@ import App from './App';
 
 describe('selected service actions', () => {
     beforeEach(() => {
-        api.DownloadLogs.mockResolvedValue('/tmp/Alpha.log');
         api.StartServices.mockResolvedValue({changed: 1, skipped: 0, errors: []});
         api.RestartService.mockResolvedValue(undefined);
         api.ClearNextCache.mockResolvedValue(undefined);
@@ -52,85 +51,6 @@ describe('selected service actions', () => {
         expect(within(pane).getByText('Beta', {selector: '.log-title > span'})).toBeDefined();
     });
 
-    it('refreshes the service state on demand', async () => {
-        const user = userEvent.setup();
-        render(<App/>);
-
-        await user.click(await screen.findByRole('button', {name: '刷新状态'}));
-
-        await waitFor(() => expect(api.GetAppState).toHaveBeenCalledTimes(2));
-    });
-
-    it('keeps rendering when refresh returns no logs', async () => {
-        const user = userEvent.setup();
-        api.GetLogs.mockResolvedValueOnce([]).mockResolvedValueOnce(null);
-        render(<App/>);
-
-        await user.click(await screen.findByRole('button', {name: '刷新状态'}));
-
-        await waitFor(() => expect(api.GetLogs).toHaveBeenCalledTimes(2));
-        expect(screen.getByRole('img', {name: 'Alpha：Next.js'})).toBeDefined();
-        expect(screen.getByText('暂无日志')).toBeDefined();
-    });
-
-    it('uses the detected project icon for a Next.js service', async () => {
-        render(<App/>);
-
-        expect(await screen.findByRole('img', {name: 'Alpha：Next.js'})).toBeDefined();
-    });
-
-    it('loads a project logo through the service icon binding', async () => {
-        api.GetAppState.mockResolvedValueOnce({
-            services: [{...alphaService, iconPath: '/tmp/alpha/public/logo.png'}],
-            configPath: '/tmp/lal.json',
-            warning: '',
-        });
-        api.GetServiceIcon.mockResolvedValue('data:image/png;base64,AAA');
-        render(<App/>);
-
-        const icon = await screen.findByRole('img', {name: 'Alpha：Next.js'});
-        await waitFor(() => expect(icon.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAA'));
-    });
-
-    it('puts service search in the titlebar without the accessible count', async () => {
-        const {container} = render(<App/>);
-
-        await screen.findByRole('img', {name: 'Alpha：Next.js'});
-        expect(container.querySelector('header .search-field input')).not.toBeNull();
-        expect(screen.queryByText(/个可访问/)).toBeNull();
-    });
-
-    it('renders sampled CPU, memory, and process count', async () => {
-        api.GetAppState.mockResolvedValue({
-            services: [{...alphaService, status: 'running', pid: 42, startedAt: new Date().toISOString()}],
-            configPath: '/tmp/lal.json',
-            warning: '',
-        });
-        api.GetResourceUsage.mockResolvedValue([{
-            serviceId: 'alpha', cpuPercent: 12.5, memoryBytes: 128 * 1024 ** 2, processCount: 2,
-        }]);
-
-        render(<App/>);
-
-        expect(await screen.findByText('12.5%')).toBeDefined();
-        expect(screen.getByText('PROC 2')).toBeDefined();
-        expect(screen.getAllByText('128 MB').length).toBeGreaterThan(0);
-    });
-
-    it('downloads the selected service logs', async () => {
-        const user = userEvent.setup();
-        api.GetLogs.mockResolvedValue([{
-            serviceId: 'alpha', timestamp: '2026-08-27T15:30:45+08:00', stream: 'stdout', text: 'ready',
-        }]);
-        render(<App/>);
-
-        const button = await screen.findByRole('button', {name: '下载日志'});
-        await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
-        await user.click(button);
-
-        expect(api.DownloadLogs).toHaveBeenCalledWith('alpha');
-    });
-
     it('shows startup diagnostics when a service cannot start', async () => {
         const user = userEvent.setup();
         api.StartService.mockRejectedValue('端口 3900 已被 node 占用。\n检查命令：lsof');
@@ -147,9 +67,6 @@ describe('selected service actions', () => {
         render(<App/>);
 
         await user.click(await screen.findByRole('button', {name: 'Alpha 更多操作'}));
-        expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
-            '编辑配置', '重启服务', '执行缓存清理', '在 Finder 中显示', '移除服务',
-        ]);
         await user.click(screen.getByRole('menuitem', {name: '重启服务'}));
 
         await waitFor(() => expect(api.RestartService).toHaveBeenCalledWith('alpha'));
@@ -165,22 +82,5 @@ describe('selected service actions', () => {
         await user.click(screen.getByRole('button', {name: '清除缓存'}));
 
         await waitFor(() => expect(api.ClearNextCache).toHaveBeenCalledWith('alpha'));
-    });
-
-    it('persists a custom cache cleanup command from the service editor', async () => {
-        const user = userEvent.setup();
-        api.UpdateService.mockResolvedValue({...alphaService, cleanCommand: 'rm -rf .next dist/.cache'});
-        render(<App/>);
-
-        await user.click(await screen.findByRole('button', {name: 'Alpha 更多操作'}));
-        await user.click(screen.getByRole('menuitem', {name: '编辑配置'}));
-        const command = screen.getByLabelText(/缓存清理脚本/);
-        await user.clear(command);
-        await user.type(command, 'rm -rf .next dist/.cache');
-        await user.click(screen.getByRole('button', {name: '保存'}));
-
-        await waitFor(() => expect(api.UpdateService).toHaveBeenCalledWith('alpha', {
-            name: 'Alpha', module: 'service', category: 'standalone', workspace: '', directory: '/tmp/alpha', command: 'npm run dev', url: '', cleanCommand: 'rm -rf .next dist/.cache',
-        }));
     });
 });

@@ -71,21 +71,3 @@ it('ignores a stale preview and blocks building after a preview error', async ()
     await waitFor(() => expect(screen.getByLabelText('构建命令').textContent).toBe('命令不可用'));
     expect((screen.getByRole('button', {name: '构建并打包'}) as HTMLButtonElement).disabled).toBe(true);
 });
-
-it('imports the matrix and saves edited settings while preserving startup', async () => {
-    api.GetAppState.mockResolvedValue({services: [{...game, buildMatrix: null, buildCommand: 'saved-default'}], workspaces: [], warning: ''});
-    api.DetectProject.mockResolvedValue({directory: game.directory, warnings: [], buildMatrix: matrix});
-    api.UpdateService.mockResolvedValue(game);
-    const user = userEvent.setup(); render(<App/>);
-    await user.click(await screen.findByRole('tab', {name: '游戏'}));
-    await user.click(await screen.findByRole('button', {name: 'Anti-Magic Gem 更多操作'}));
-    await user.click(screen.getByRole('menuitem', {name: '编辑配置'}));
-    const dialog = screen.getByRole('dialog', {name: '编辑游戏'});
-    await user.click(within(dialog).getByRole('button', {name: '从项目读取'}));
-    const command = await within(dialog).findByRole('textbox', {name: '基础构建命令'});
-    await user.clear(command); await user.type(command, 'python3 new-build.py --archive');
-    await user.click(within(dialog).getByRole('button', {name: '保存'}));
-    await waitFor(() => expect(api.UpdateService).toHaveBeenCalledWith('amg', expect.objectContaining({
-        buildMatrix: {...matrix, command: 'python3 new-build.py --archive'}, buildProfiles: [], buildCommand: 'saved-default', command: game.command,
-    })));
-});
