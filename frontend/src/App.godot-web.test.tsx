@@ -28,7 +28,8 @@ it('starts the browser server and opens the game without starting native play', 
     expect(api.StartService).not.toHaveBeenCalled();
     expect(await within(panel).findByRole('button', {name: '打开游玩 Godot Game'})).toBeDefined();
     expect(within(panel).getByRole('status').textContent).toBe('运行中');
-    expect(screen.getByText('浏览器运行')).toBeDefined();
+    expect(within(panel).getByRole('status', {name: '浏览器服务：运行中'})).toBeDefined();
+    expect(within(screen.getByRole('region', {name: '游戏列表'})).getByText('已停止')).toBeDefined();
 });
 
 it('shows a failed start and allows retry without opening a stale URL', async () => {

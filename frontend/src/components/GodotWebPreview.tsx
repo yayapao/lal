@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {ExternalLink, Globe, LoaderCircle, Play, Square} from 'lucide-react';
+import {ExternalLink, LoaderCircle, Play, Square} from 'lucide-react';
 import {OpenGodotWeb, StartGodotWeb, StopGodotWeb} from '../../wailsjs/lal/app';
 import type {ServiceView} from '../types';
-import {displayURL, errorMessage} from '../utils';
+import {errorMessage} from '../utils';
 import '../styles/godot-web.css';
 
 export default function GodotWebPreview({service, onChanged, onError}: {
@@ -30,12 +30,6 @@ export default function GodotWebPreview({service, onChanged, onError}: {
         }
     };
     return <section className={`godot-web state-${web.status}`} aria-label={`${service.name} 浏览器服务`}>
-        <div className="godot-web-heading"><Globe size={13}/><strong>浏览器游玩</strong><span role="status"><i/>{label}</span></div>
-        <div className="godot-web-location" title={web.entryPath || web.lastError}>
-            {running && web.url ? <button type="button" onClick={event => { event.stopPropagation(); void action('open'); }} disabled={busy}>
-                <ExternalLink size={11}/>{displayURL(web.url)}</button> : <span>{web.entryPath || '未配置 Web 导出预设'}</span>}
-        </div>
-        {web.lastError && <div className="godot-web-error" title={web.lastError}>{web.lastError}</div>}
         <div className="godot-web-actions">
             <button type="button" className="game-action" disabled={busy || (!running && (!web.available || building || !service.pathExists))}
                 aria-label={`${running ? '打开游玩' : '启动浏览器'} ${service.name}`}
@@ -47,5 +41,7 @@ export default function GodotWebPreview({service, onChanged, onError}: {
             {running && !external && <button type="button" className="game-action stop" disabled={busy} aria-label={`停止浏览器服务 ${service.name}`}
                 onClick={event => { event.stopPropagation(); void action('stop'); }}><Square size={10}/>停止服务</button>}
         </div>
+        <span className="godot-web-status" role="status" aria-label={`浏览器服务：${label}`}><i/>{label}</span>
+        {web.lastError && <div className="godot-web-error" title={web.lastError}>{web.lastError}</div>}
     </section>;
 }

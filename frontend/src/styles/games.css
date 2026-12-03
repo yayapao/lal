@@ -105,7 +105,6 @@
 .game-card.is-selected { border-color: #666666; background: var(--sidebar-selected); box-shadow: inset 0 1px 0 #ffffff0a; }
 
 .game-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.game-sequence { color: #aeb8bd; font-family: var(--mono); font-size: 8px; font-weight: 700; letter-spacing: .08em; }
 .game-card .project-icon { width: 36px; height: 36px; flex-basis: 36px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--game-accent); background: var(--panel); }
 .game-identity { display: grid; min-width: 0; flex: 1; }
 .game-identity > span { color: var(--game-accent); font-family: var(--mono); font-size: 8px; font-weight: 750; letter-spacing: .12em; }
@@ -113,17 +112,11 @@
 .game-card .status-label { flex: 0 0 auto; margin-left: 2px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 5px; background: rgba(8, 13, 17, .36); font-size: 8px; }
 .game-menu { width: 25px !important; height: 25px !important; flex-basis: 25px !important; }
 
-.game-path { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; color: #9da9ae; font-size: 9px; }
-.game-path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.game-path.is-invalid, .game-error { color: #f29a9a; }
-.game-command { display: block; min-width: 0; overflow: hidden; color: #d1dadc; font-family: var(--mono); font-size: 9px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.game-command::before { content: "›"; margin-right: 6px; color: var(--game-accent); font-weight: 800; }
 
 .game-runtime-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; font-family: var(--mono); font-size: 8px; }
 .game-url { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; color: #8bdcff; background: transparent; font: inherit; cursor: pointer; }
 .game-url:hover { color: #fff; }
 .game-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.game-native { color: var(--game-accent); letter-spacing: .09em; }
 .game-usage { flex: 0 0 auto; color: #79e5ae; white-space: nowrap; }
 .game-error { overflow: hidden; font-size: 9px; line-height: 15px; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -194,7 +187,6 @@
     .game-library-count { display: none !important; }
     .game-card { padding-right: 11px; }
     .game-card-top { gap: 6px; }
-    .game-sequence { display: none; }
     .game-card .project-icon { width: 32px; height: 32px; flex-basis: 32px; }
 }
 
