@@ -101,6 +101,14 @@ export function GetGitStatuses(): $CancellablePromise<launcher$0.GitStatus[]> {
     });
 }
 
+/**
+ * GetGodotWebLANURL returns an entry only when the selected local interface can
+ * reach the browser server. An external loopback-only server is never advertised.
+ */
+export function GetGodotWebLANURL(id: string, host: string): $CancellablePromise<string> {
+    return $Call.ByID(608991018, id, host);
+}
+
 export function GetLLMCapabilities(): $CancellablePromise<llm$0.CapabilityDefinition[]> {
     return $Call.ByID(1993405880).then(($result: any) => {
         return $$createType6($result);

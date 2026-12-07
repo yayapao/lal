@@ -47,7 +47,7 @@ func (m *serviceManager) StartGodotWeb(id string) error {
 	} else {
 		root, err = os.OpenRoot(filepath.Dir(view.EntryPath))
 		if err == nil {
-			listener, err = net.Listen("tcp4", godotWebAddress(service.URL))
+			listener, err = listenGodotWeb(godotWebAddress(service.URL))
 		}
 	}
 	if err != nil {
@@ -65,7 +65,7 @@ func (m *serviceManager) StartGodotWeb(id string) error {
 		return err
 	}
 	view.Status = "running"
-	view.URL = "http://" + listener.Addr().String() + "/" + url.PathEscape(filepath.Base(view.EntryPath))
+	view.URL = "http://" + net.JoinHostPort("127.0.0.1", fmt.Sprint(listener.Addr().(*net.TCPAddr).Port)) + "/" + url.PathEscape(filepath.Base(view.EntryPath))
 	session := &godotWebSession{view: view, done: make(chan struct{})}
 	session.server = &http.Server{Handler: godotWebHandler(root), ReadHeaderTimeout: 5 * time.Second}
 	m.godotWeb[id] = session
@@ -81,10 +81,24 @@ func godotWebAddress(configuredURL string) string {
 	if err == nil && parsed.Scheme == "http" && parsed.Port() != "" {
 		host := strings.ToLower(parsed.Hostname())
 		if host == "localhost" || host == "127.0.0.1" || host == "::1" {
-			return net.JoinHostPort("127.0.0.1", parsed.Port())
+			return net.JoinHostPort("0.0.0.0", parsed.Port())
 		}
 	}
-	return "127.0.0.1:0"
+	return "0.0.0.0:0"
+}
+
+func listenGodotWeb(address string) (net.Listener, error) {
+	// macOS allows wildcard and loopback listeners to share a port. Respect an
+	// existing local preview instead of starting a second server on its port.
+	_, port, _ := net.SplitHostPort(address)
+	if port != "" && port != "0" {
+		connection, err := net.DialTimeout("tcp4", net.JoinHostPort("127.0.0.1", port), 100*time.Millisecond)
+		if err == nil {
+			connection.Close()
+			return nil, syscall.EADDRINUSE
+		}
+	}
+	return net.Listen("tcp4", address)
 }
 
 func godotWebHandler(root *os.Root) http.Handler {
@@ -151,6 +165,14 @@ func (m *serviceManager) StopGodotWeb(id string) error {
 }
 
 func (a *App) OpenGodotWeb(id string) error {
+	address, err := a.godotWebAccessURL(id)
+	if err != nil {
+		return err
+	}
+	return a.desktop.OpenURL(address)
+}
+
+func (a *App) godotWebAccessURL(id string) (string, error) {
 	a.mu.RLock()
 	session := a.godotWeb[id]
 	address := ""
@@ -161,13 +183,13 @@ func (a *App) OpenGodotWeb(id string) error {
 	if address == "" {
 		service, err := a.serviceByID(id)
 		if err != nil || !isFile(filepath.Join(service.Directory, "project.godot")) || service.Module != moduleGame {
-			return fmt.Errorf("请先启动浏览器服务")
+			return "", fmt.Errorf("请先启动浏览器服务")
 		}
 		port := inspectExternalPort(service)
 		if port == nil || !port.PreviewOnly || !port.Accessible {
-			return fmt.Errorf("请先启动浏览器服务")
+			return "", fmt.Errorf("请先启动浏览器服务")
 		}
 		address = service.URL
 	}
-	return a.desktop.OpenURL(address)
+	return address, nil
 }

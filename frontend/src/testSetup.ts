@@ -6,6 +6,7 @@ vi.mock('../wailsjs/lal/app', () => api);
 vi.mock('@wailsio/runtime', async importOriginal => ({
     ...await importOriginal<typeof import('@wailsio/runtime')>(),
     Events: {On: vi.fn(() => () => undefined)},
+    Browser: {OpenURL: vi.fn()},
 }));
 
 // jsdom does not implement the pointer/measurement APIs used by Select.

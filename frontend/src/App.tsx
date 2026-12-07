@@ -158,6 +158,7 @@ function App() {
                 <div className="library-content" hidden={Boolean(query.trim())}>
                 {activeModule === 'game' ? <GamesPane loading={loading} query={query} total={activeServices.length} games={filteredServices} selectedId={selectedId}
                     busyIds={busyIds} refreshing={refreshing} iconURLs={iconURLs} resourceUsage={resourceUsage}
+                    lanIPv4={network.error ? '' : network.data?.interfaces.find(item => item.name === network.data?.primaryInterface)?.ipv4[0] ?? ''}
                     footer={<NetworkSummary network={network} active={rightView === 'network'} onDetails={() => setRightView('network')} onError={networkError}/>}
                     onAdd={() => setDialog({mode: 'create', module: 'game'})} onRefresh={() => void serviceActions.refreshAppState()}
                     onSelect={id => { setSelectedId(id); setRightView('logs'); }} onToggle={game => void serviceActions.toggleService(game)}
