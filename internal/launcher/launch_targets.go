@@ -47,7 +47,7 @@ func validateLaunchTargets(service Service) error {
 		seen[t.ID] = true
 		child := targetService(service, t)
 		// Validate as a standalone process, avoiding the reserved runtime ID separator.
-		child.ID = t.ID
+		child.ID, child.CleanTargets = t.ID, nil
 		if err := validateService(child); err != nil {
 			return fmt.Errorf("进程 %q：%w", t.Name, err)
 		}
@@ -57,7 +57,8 @@ func validateLaunchTargets(service Service) error {
 
 func targetService(parent Service, target LaunchTarget) Service {
 	return Service{ID: parent.ID + "::" + target.ID, Name: target.Name, Module: moduleService,
-		Workspace: parent.Workspace, Directory: parent.Directory, Command: target.Command, URL: target.URL, CleanCommand: parent.CleanCommand}
+		Workspace: parent.Workspace, Directory: parent.Directory, Command: target.Command, URL: target.URL,
+		CleanCommand: parent.CleanCommand, CleanPaths: parent.CleanPaths, CleanTargets: parent.CleanTargets}
 }
 
 func runtimeIDs(service Service) []string {
@@ -122,6 +123,15 @@ func applyDetectedTargets(result *ProjectDetection) {
 		return
 	}
 	result.LaunchTargets = targets
+	if len(manifest.CleanPaths) > 0 {
+		paths, err := normalizeRelativePaths(manifest.CleanPaths)
+		if err != nil {
+			result.Warnings = append(result.Warnings, ".lal.json 缓存路径无效："+err.Error())
+		} else {
+			result.CleanPaths = paths
+		}
+	}
+	result.CleanTargets = normalizeCleanTargets(manifest.CleanTargets)
 	if len(targets) > 0 && strings.TrimSpace(manifest.CleanCommand) != "" && len(manifest.CleanCommand) <= maxCleanCommandLength {
 		result.CleanCommand = strings.TrimSpace(manifest.CleanCommand)
 	}

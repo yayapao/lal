@@ -138,6 +138,32 @@ func TestVersionOneConfigPreservesConfiguredServiceURLs(t *testing.T) {
 	}
 }
 
+func TestVersionTwelveMigratesTheUnsafeDefaultCleanup(t *testing.T) {
+	configPath := filepath.Join(t.TempDir(), "config.json")
+	legacy := configFile{Version: 12, Services: []Service{{
+		ID: "web", Name: "Web", Directory: t.TempDir(), Command: "npm run dev", CleanCommand: "rm -rf .next",
+	}}}
+	data, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(configPath, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	app := newAppWithConfigPath(configPath)
+	if len(app.services) != 1 || app.services[0].CleanCommand != defaultCleanCommand {
+		t.Fatalf("unsafe cleanup default was not migrated: %+v", app.services)
+	}
+	updated, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved configFile
+	if err := json.Unmarshal(updated, &saved); err != nil || saved.Version != configVersion || saved.Services[0].CleanCommand != defaultCleanCommand {
+		t.Fatalf("cleanup migration was not persisted: %s", updated)
+	}
+}
+
 func TestServiceViewDetectsProjectTypeFromPackageManifest(t *testing.T) {
 	configPath := emptyConfig(t)
 	projectDir := t.TempDir()

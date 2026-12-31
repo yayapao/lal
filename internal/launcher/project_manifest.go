@@ -12,6 +12,8 @@ const lalManifestFilename = ".lal.json"
 type lalProjectManifest struct {
 	LaunchTargets     []LaunchTarget `json:"launchTargets"`
 	CleanCommand      string         `json:"cleanCommand"`
+	CleanPaths        []string       `json:"cleanPaths"`
+	CleanTargets      []string       `json:"cleanTargets"`
 	URL               string         `json:"url"`
 	ReleaseCommand    string         `json:"releaseCommand"`
 	BuildCommand      string         `json:"buildCommand"`

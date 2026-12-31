@@ -36,6 +36,8 @@ type projectFields struct {
 	Command           *string                  `json:"command,omitempty" jsonschema:"Startup command, or Debug startup command for a game"`
 	URL               *string                  `json:"url,omitempty" jsonschema:"HTTP(S) access URL, or empty to clear"`
 	CleanCommand      *string                  `json:"cleanCommand,omitempty" jsonschema:"Cache cleanup command. An empty string resets it to the LAL default"`
+	CleanPaths        *[]string                `json:"cleanPaths,omitempty" jsonschema:"Relative cache paths inside the project. These paths are removed without a shell"`
+	CleanTargets      *[]string                `json:"cleanTargets,omitempty" jsonschema:"Monorepo process IDs to stop and restart during cleanup. Omit for all active processes"`
 	LaunchTargets     *[]launcher.LaunchTarget `json:"launchTargets,omitempty" jsonschema:"Full Monorepo process list. Pass [] to clear"`
 	ReleaseCommand    *string                  `json:"releaseCommand,omitempty"`
 	LaunchMode        *string                  `json:"launchMode,omitempty" jsonschema:"debug or release for a game"`
@@ -65,6 +67,8 @@ func (p projectFields) apply(input *launcher.ServiceInput) error {
 	assign(&input.Command, p.Command)
 	assign(&input.URL, p.URL)
 	assign(&input.CleanCommand, p.CleanCommand)
+	assign(&input.CleanPaths, p.CleanPaths)
+	assign(&input.CleanTargets, p.CleanTargets)
 	assign(&input.LaunchTargets, p.LaunchTargets)
 	assign(&input.ReleaseCommand, p.ReleaseCommand)
 	assign(&input.LaunchMode, p.LaunchMode)
@@ -120,6 +124,7 @@ func createProject(app *launcher.App, args createInput) (createResult, error) {
 	input := launcher.ServiceInput{
 		Name: found.Name, Module: module, Directory: found.Directory, Workspace: found.Workspace,
 		Command: found.Command, URL: found.URL, CleanCommand: found.CleanCommand,
+		CleanPaths: found.CleanPaths, CleanTargets: found.CleanTargets,
 	}
 	switch module {
 	case "service":

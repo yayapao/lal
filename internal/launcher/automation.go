@@ -41,6 +41,7 @@ func PatchProject(app *App, id string, edit func(*ServiceInput) error) (Service,
 		input := ServiceInput{
 			Name: s.Name, Module: s.Module, Category: s.Category, Directory: s.Directory,
 			Workspace: s.Workspace, Command: s.Command, URL: s.URL, CleanCommand: s.CleanCommand,
+			CleanPaths: s.CleanPaths, CleanTargets: s.CleanTargets,
 			LaunchTargets: s.LaunchTargets, ReleaseCommand: s.ReleaseCommand, LaunchMode: s.LaunchMode,
 			BuildCommand: s.BuildCommand, BuildBeforeLaunch: s.BuildBeforeLaunch,
 			BuildProfiles: s.BuildProfiles, BuildMatrix: s.BuildMatrix,

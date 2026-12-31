@@ -146,6 +146,23 @@ func validateService(service Service) error {
 	if err := validateLaunchTargets(service); err != nil {
 		return err
 	}
+	if _, err := normalizeRelativePaths(service.CleanPaths); err != nil {
+		return err
+	}
+	if len(service.CleanTargets) > 0 {
+		if len(service.LaunchTargets) == 0 {
+			return fmt.Errorf("缓存目标只适用于 Monorepo 进程")
+		}
+		known := make(map[string]bool, len(service.LaunchTargets))
+		for _, target := range service.LaunchTargets {
+			known[target.ID] = true
+		}
+		for _, id := range service.CleanTargets {
+			if !known[id] {
+				return fmt.Errorf("缓存目标不存在：%s", id)
+			}
+		}
+	}
 	if err := validateGameLaunch(service); err != nil {
 		return err
 	}
@@ -176,7 +193,7 @@ func uniqueIDs(ids []string) []string {
 
 func serviceEqual(left, right Service) bool {
 	return left.ID == right.ID && left.Name == right.Name && left.Module == right.Module && left.Category == right.Category && left.Workspace == right.Workspace && left.Directory == right.Directory && left.Command == right.Command &&
-		slices.Equal(left.LaunchTargets, right.LaunchTargets) && left.BuildCommand == right.BuildCommand && slices.Equal(left.BuildProfiles, right.BuildProfiles) && reflect.DeepEqual(left.BuildMatrix, right.BuildMatrix) && left.BuildBeforeLaunch == right.BuildBeforeLaunch && left.ReleaseCommand == right.ReleaseCommand && left.LaunchMode == right.LaunchMode && left.URL == right.URL && left.CleanCommand == right.CleanCommand
+		slices.Equal(left.LaunchTargets, right.LaunchTargets) && left.BuildCommand == right.BuildCommand && slices.Equal(left.BuildProfiles, right.BuildProfiles) && reflect.DeepEqual(left.BuildMatrix, right.BuildMatrix) && left.BuildBeforeLaunch == right.BuildBeforeLaunch && left.ReleaseCommand == right.ReleaseCommand && left.LaunchMode == right.LaunchMode && left.URL == right.URL && left.CleanCommand == right.CleanCommand && slices.Equal(left.CleanPaths, right.CleanPaths) && slices.Equal(left.CleanTargets, right.CleanTargets)
 }
 
 func normalizeModule(value string) string {

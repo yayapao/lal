@@ -1,9 +1,12 @@
 package launcher
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -122,7 +125,7 @@ func (m *serviceManager) clearSingleCache(id string) error {
 	if strings.TrimSpace(output) != "" {
 		m.appendLog(id, "system", output)
 	}
-	m.appendLog(id, "system", fmt.Sprintf("已执行缓存清理脚本：%s", service.CleanCommand))
+	m.appendLog(id, "system", fmt.Sprintf("已执行缓存清理：%s", cleanupLabel(service)))
 
 	if running {
 		if err := m.startManagedService(id, false); err != nil {
@@ -132,14 +135,89 @@ func (m *serviceManager) clearSingleCache(id string) error {
 	return nil
 }
 
+func cleanupLabel(service Service) string {
+	if len(service.CleanPaths) > 0 {
+		return strings.Join(service.CleanPaths, ", ")
+	}
+	return service.CleanCommand
+}
+
 func (m *serviceManager) runCleanupCommand(service Service) (string, error) {
+	if len(service.CleanPaths) > 0 {
+		return m.removeCleanPaths(service)
+	}
 	m.mu.RLock()
 	shell := m.commandShell
 	args := append([]string(nil), m.commandArgs...)
+	timeout := m.cleanupTimeout
 	m.mu.RUnlock()
 	args = append(args, service.CleanCommand)
 	cmd := exec.Command(shell, args...)
 	cmd.Dir = service.Directory
-	output, err := cmd.CombinedOutput()
-	return strings.TrimSpace(string(output)), err
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	var output bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &output, &output
+	done := make(chan cleanupResult, 1)
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	go func() {
+		err := cmd.Wait()
+		done <- cleanupResult{output: strings.TrimSpace(output.String()), err: err}
+	}()
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case result := <-done:
+		return result.output, result.err
+	case <-timer.C:
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		result := <-done
+		return result.output, fmt.Errorf("缓存清理超时（超过 %s）：%w", timeout, result.err)
+	}
+}
+
+type cleanupResult struct {
+	output string
+	err    error
+}
+
+func (m *serviceManager) removeCleanPaths(service Service) (string, error) {
+	root, err := filepath.EvalSymlinks(service.Directory)
+	if err != nil {
+		return "", fmt.Errorf("项目目录不可解析：%w", err)
+	}
+	for _, relative := range service.CleanPaths {
+		path, err := safeCleanupPath(root, relative)
+		if err != nil {
+			return "", fmt.Errorf("缓存路径无效：%s", relative)
+		}
+		if err := os.RemoveAll(path); err != nil {
+			return "", fmt.Errorf("删除缓存路径失败 %s：%w", relative, err)
+		}
+	}
+	return "已删除缓存路径：" + strings.Join(service.CleanPaths, ", "), nil
+}
+
+func safeCleanupPath(root, relative string) (string, error) {
+	clean, err := normalizeRelativePaths([]string{relative})
+	if err != nil || len(clean) != 1 {
+		return "", fmt.Errorf("invalid relative path")
+	}
+	candidate := filepath.Join(root, clean[0])
+	parent := filepath.Dir(candidate)
+	for {
+		resolved, evalErr := filepath.EvalSymlinks(parent)
+		if evalErr == nil {
+			if !pathWithin(root, resolved) {
+				return "", fmt.Errorf("path escapes project root")
+			}
+			return candidate, nil
+		}
+		next := filepath.Dir(parent)
+		if next == parent {
+			return "", evalErr
+		}
+		parent = next
+	}
 }

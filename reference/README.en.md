@@ -17,7 +17,8 @@ A monorepo can declare multiple processes under one project directory:
 ```json
 {
   "url": "http://localhost:3000",
-  "cleanCommand": "rm -rf apps/web/.next",
+  "cleanPaths": ["apps/web/.next/cache"],
+  "cleanTargets": ["web"],
   "launchTargets": [
     {"id": "web", "name": "Web", "command": "npm run dev:web", "url": "http://localhost:3000", "default": true},
     {"id": "api", "name": "API", "command": "npm run dev:api", "url": "http://localhost:3001", "default": true}
@@ -29,7 +30,7 @@ New projects read the declaration automatically. For existing projects, use **Pr
 
 Switch to Monorepo in the service module and choose a project to see its flat service list. Open the project actions (...) and select “配置默认启动” (Configure default startup), select multiple services and save. “启动默认” (Start defaults) launches that combination. Defaults can be changed while services are running and apply to the next default start. Each service has independent controls and a URL.
 
-The main and batch start actions use saved defaults. Stopping a project stops all its managed processes; restart and cache cleanup preserve the running combination. Empty defaults disable Start defaults in the Monorepo view; configure a new selection or start services individually. Running processes are not duplicated, and a failure does not stop its siblings. The project handles dependencies and readiness order.
+The main and batch start actions use saved defaults. Stopping a project stops all its managed processes; restart and cache cleanup preserve the running combination. `cleanPaths` removes only relative paths inside the project without a shell; `cleanTargets` limits cache cleanup restarts to listed processes, while an empty list keeps all active processes. Empty defaults disable Start defaults in the Monorepo view; configure a new selection or start services individually. Running processes are not duplicated, and a failure does not stop its siblings. The project handles dependencies and readiness order.
 
 Selecting a service row or changing the log filter keeps both selections in sync. Choose all logs for the complete project. Resource usage sums all managed process groups. Run a shared build once through the root package task panel: selecting processes does not trigger repeated builds. Adapt cleanup commands to the project; production cleanup should retain built artifacts. Configuration version10 preserves existing single-process projects and games without automatically merging old project records. Exiting LAL stops owned processes; foreign listeners are not taken over automatically.
 
@@ -78,7 +79,7 @@ To open a local page on your phone, view and copy your LAN IPv4 address and gate
 
 - Set `LAL_CONFIG_PATH` to an absolute path for an isolated development or test configuration. By default, projects and Workspaces are saved in `~/Library/Application Support/LAL/config.json`. LAL requires no account or cloud sync; projects you launch may make their own network requests.
 - Startup commands run through zsh in the project folder and load `~/.zshrc`. Add projects you trust, and review startup and cache cleanup commands before running them.
-- You configure cleanup commands. The default `rm -rf .next` suits some Next.js projects; change it to match your project.
+- You configure cleanup commands. The default `rm -rf .next/cache` clears only the Next.js cache. Prefer `cleanPaths` when the development directory and lock files must remain; Monorepos can use `cleanTargets` to restart only affected processes.
 - Logs receive best-effort masking of common credential fields, authorization headers, URL credentials and private keys before display or export. Custom application secrets may remain; review logs before sharing.
 - Normal stop actions and shutdown cleanup target processes started by LAL in the current session. External port owners are shown for diagnosis and are not stopped automatically. When the project folder matches, you can confirm stopping the external process before starting the project through LAL.
 - Git configuration edits affect only the current repository's local configuration, leaving global and system settings unchanged.

@@ -877,6 +877,8 @@ export class ProjectDetection {
     "releaseCommand": string;
     "url": string;
     "cleanCommand": string;
+    "cleanPaths": string[];
+    "cleanTargets": string[];
     "scripts": ProjectScript[];
     "sources": string[];
     "warnings": string[];
@@ -925,6 +927,12 @@ export class ProjectDetection {
         if (!("cleanCommand" in $$source)) {
             this["cleanCommand"] = "";
         }
+        if (!("cleanPaths" in $$source)) {
+            this["cleanPaths"] = [];
+        }
+        if (!("cleanTargets" in $$source)) {
+            this["cleanTargets"] = [];
+        }
         if (!("scripts" in $$source)) {
             this["scripts"] = [];
         }
@@ -946,9 +954,11 @@ export class ProjectDetection {
         const $$createField2_0 = $$createType15;
         const $$createField9_0 = $$createType17;
         const $$createField10_0 = $$createType19;
-        const $$createField15_0 = $$createType21;
+        const $$createField15_0 = $$createType2;
         const $$createField16_0 = $$createType2;
-        const $$createField17_0 = $$createType2;
+        const $$createField17_0 = $$createType21;
+        const $$createField18_0 = $$createType2;
+        const $$createField19_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("monorepoEvidence" in $$parsedSource) {
             $$parsedSource["monorepoEvidence"] = $$createField1_0($$parsedSource["monorepoEvidence"]);
@@ -962,14 +972,20 @@ export class ProjectDetection {
         if ("buildMatrix" in $$parsedSource) {
             $$parsedSource["buildMatrix"] = $$createField10_0($$parsedSource["buildMatrix"]);
         }
+        if ("cleanPaths" in $$parsedSource) {
+            $$parsedSource["cleanPaths"] = $$createField15_0($$parsedSource["cleanPaths"]);
+        }
+        if ("cleanTargets" in $$parsedSource) {
+            $$parsedSource["cleanTargets"] = $$createField16_0($$parsedSource["cleanTargets"]);
+        }
         if ("scripts" in $$parsedSource) {
-            $$parsedSource["scripts"] = $$createField15_0($$parsedSource["scripts"]);
+            $$parsedSource["scripts"] = $$createField17_0($$parsedSource["scripts"]);
         }
         if ("sources" in $$parsedSource) {
-            $$parsedSource["sources"] = $$createField16_0($$parsedSource["sources"]);
+            $$parsedSource["sources"] = $$createField18_0($$parsedSource["sources"]);
         }
         if ("warnings" in $$parsedSource) {
-            $$parsedSource["warnings"] = $$createField17_0($$parsedSource["warnings"]);
+            $$parsedSource["warnings"] = $$createField19_0($$parsedSource["warnings"]);
         }
         return new ProjectDetection($$parsedSource as Partial<ProjectDetection>);
     }
@@ -1057,6 +1073,8 @@ export class ServiceInput {
     "launchMode"?: string;
     "url": string;
     "cleanCommand": string;
+    "cleanPaths"?: string[];
+    "cleanTargets"?: string[];
 
     /** Creates a new ServiceInput instance. */
     constructor($$source: Partial<ServiceInput> = {}) {
@@ -1092,6 +1110,8 @@ export class ServiceInput {
         const $$createField1_0 = $$createType15;
         const $$createField8_0 = $$createType17;
         const $$createField9_0 = $$createType19;
+        const $$createField15_0 = $$createType2;
+        const $$createField16_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("launchTargets" in $$parsedSource) {
             $$parsedSource["launchTargets"] = $$createField1_0($$parsedSource["launchTargets"]);
@@ -1101,6 +1121,12 @@ export class ServiceInput {
         }
         if ("buildMatrix" in $$parsedSource) {
             $$parsedSource["buildMatrix"] = $$createField9_0($$parsedSource["buildMatrix"]);
+        }
+        if ("cleanPaths" in $$parsedSource) {
+            $$parsedSource["cleanPaths"] = $$createField15_0($$parsedSource["cleanPaths"]);
+        }
+        if ("cleanTargets" in $$parsedSource) {
+            $$parsedSource["cleanTargets"] = $$createField16_0($$parsedSource["cleanTargets"]);
         }
         return new ServiceInput($$parsedSource as Partial<ServiceInput>);
     }
@@ -1123,6 +1149,8 @@ export class ServiceView {
     "launchMode"?: string;
     "url"?: string;
     "cleanCommand": string;
+    "cleanPaths"?: string[];
+    "cleanTargets"?: string[];
     "godotWeb"?: GodotWebView | null;
     "targetViews"?: ServiceView[];
     "packageInfo"?: PackageInfo | null;
@@ -1196,10 +1224,12 @@ export class ServiceView {
         const $$createField1_0 = $$createType15;
         const $$createField9_0 = $$createType17;
         const $$createField10_0 = $$createType19;
-        const $$createField16_0 = $$createType23;
-        const $$createField17_0 = $$createType1;
-        const $$createField18_0 = $$createType25;
-        const $$createField35_0 = $$createType27;
+        const $$createField16_0 = $$createType2;
+        const $$createField17_0 = $$createType2;
+        const $$createField18_0 = $$createType23;
+        const $$createField19_0 = $$createType1;
+        const $$createField20_0 = $$createType25;
+        const $$createField37_0 = $$createType27;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("launchTargets" in $$parsedSource) {
             $$parsedSource["launchTargets"] = $$createField1_0($$parsedSource["launchTargets"]);
@@ -1210,17 +1240,23 @@ export class ServiceView {
         if ("buildMatrix" in $$parsedSource) {
             $$parsedSource["buildMatrix"] = $$createField10_0($$parsedSource["buildMatrix"]);
         }
+        if ("cleanPaths" in $$parsedSource) {
+            $$parsedSource["cleanPaths"] = $$createField16_0($$parsedSource["cleanPaths"]);
+        }
+        if ("cleanTargets" in $$parsedSource) {
+            $$parsedSource["cleanTargets"] = $$createField17_0($$parsedSource["cleanTargets"]);
+        }
         if ("godotWeb" in $$parsedSource) {
-            $$parsedSource["godotWeb"] = $$createField16_0($$parsedSource["godotWeb"]);
+            $$parsedSource["godotWeb"] = $$createField18_0($$parsedSource["godotWeb"]);
         }
         if ("targetViews" in $$parsedSource) {
-            $$parsedSource["targetViews"] = $$createField17_0($$parsedSource["targetViews"]);
+            $$parsedSource["targetViews"] = $$createField19_0($$parsedSource["targetViews"]);
         }
         if ("packageInfo" in $$parsedSource) {
-            $$parsedSource["packageInfo"] = $$createField18_0($$parsedSource["packageInfo"]);
+            $$parsedSource["packageInfo"] = $$createField20_0($$parsedSource["packageInfo"]);
         }
         if ("port" in $$parsedSource) {
-            $$parsedSource["port"] = $$createField35_0($$parsedSource["port"]);
+            $$parsedSource["port"] = $$createField37_0($$parsedSource["port"]);
         }
         return new ServiceView($$parsedSource as Partial<ServiceView>);
     }

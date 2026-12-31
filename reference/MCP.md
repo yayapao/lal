@@ -16,7 +16,7 @@ codex mcp get lal
 - `lal_list_projects` 列出保存的配置、项目 ID 和 Workspace。
 - `lal_detect_project` 读取目录元数据，预览识别结果。
 - `lal_create_project` 从目录识别并添加服务、Monorepo 或游戏，`settings` 可以覆盖识别值。原生 Godot 和 Unity 项目默认进入游戏模块，Phaser 等 Web 游戏可传 `module: "game"`。
-- `lal_update_project` 只修改提供的字段，支持名称、目录、命令、访问地址、启动进程和游戏打包配置。数组字段整体替换，传空数组可清空；传 `clearBuildMatrix: true` 可清除组合构建配置。
+- `lal_update_project` 只修改提供的字段，支持名称、目录、命令、访问地址、启动进程、缓存路径和游戏打包配置。`cleanPaths` 使用项目目录内的相对路径，由 LAL 直接删除；`cleanTargets` 限制 Monorepo 清理时需要停止并重启的进程。数组字段整体替换，传空数组可清空；传 `clearBuildMatrix: true` 可清除组合构建配置。
 - `lal_delete_project` 移除已停止项目的 LAL 登记，项目文件保留在磁盘上。
 - `lal_move_project` 修改单个项目的 Workspace，传空名称可取消分组。项目运行中也可修改。
 - `lal_save_workspace_layout` 一次保存 Workspace 列表与全部项目的分组，`assignments` 需要包含所有项目 ID。

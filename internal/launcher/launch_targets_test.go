@@ -137,12 +137,12 @@ func TestTargetsDetectManifestAndValidate(t *testing.T) {
 	app := testApp(t)
 	dir := t.TempDir()
 	targets := []LaunchTarget{{ID: "ppt", Name: "PPT", Command: "touch must-not-run", Default: true}}
-	manifest, _ := json.Marshal(lalProjectManifest{LaunchTargets: targets, CleanCommand: "rm -rf apps/platform/.next"})
+	manifest, _ := json.Marshal(lalProjectManifest{LaunchTargets: targets, CleanCommand: "rm -rf apps/platform/.next", CleanPaths: []string{"apps/platform/.next/cache"}, CleanTargets: []string{"ppt"}})
 	if err := os.WriteFile(filepath.Join(dir, lalManifestFilename), manifest, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	detected, err := app.DetectProject(dir)
-	if err != nil || len(detected.LaunchTargets) != 1 || detected.CleanCommand != "rm -rf apps/platform/.next" {
+	if err != nil || len(detected.LaunchTargets) != 1 || detected.CleanCommand != "rm -rf apps/platform/.next" || len(detected.CleanPaths) != 1 || len(detected.CleanTargets) != 1 {
 		t.Fatalf("detect failed: %+v %v", detected, err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "must-not-run")); !os.IsNotExist(err) {

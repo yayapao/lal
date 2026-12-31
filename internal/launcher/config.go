@@ -36,6 +36,7 @@ func newServiceManager(configPath string, persistMigrations bool) *serviceManage
 		scriptStatusInfo: make(map[string]string),
 		logs:             make(map[string][]LogEntry),
 		stopTimeout:      stopTimeout,
+		cleanupTimeout:   cleanupTimeout,
 		healthGrace:      healthGrace,
 		healthEvery:      healthEvery,
 		healthTimeout:    healthTimeout,
@@ -98,6 +99,14 @@ func (m *serviceManager) loadConfig(persistMigrations bool) error {
 		if strings.TrimSpace(service.CleanCommand) == "" {
 			service.CleanCommand = defaultCleanCommand
 		}
+		if config.Version < 13 && strings.TrimSpace(service.CleanCommand) == "rm -rf .next" {
+			service.CleanCommand = defaultCleanCommand
+		}
+		service.CleanPaths, err = normalizeRelativePaths(service.CleanPaths)
+		if err != nil {
+			return fmt.Errorf("服务 %q 的配置无效：%w", service.Name, err)
+		}
+		service.CleanTargets = normalizeCleanTargets(service.CleanTargets)
 		if err := validateService(service); err != nil {
 			return fmt.Errorf("服务 %q 的配置无效：%w", service.Name, err)
 		}
@@ -150,6 +159,10 @@ func (m *serviceManager) GetAppState() AppState {
 }
 
 func (input ServiceInput) service(id string) Service {
+	cleanPaths, err := normalizeRelativePaths(input.CleanPaths)
+	if err != nil {
+		cleanPaths = append([]string(nil), input.CleanPaths...)
+	}
 	return Service{
 		ID:                id,
 		Category:          normalizeServiceCategory(input.Category, normalizeModule(input.Module), input.LaunchTargets),
@@ -167,6 +180,8 @@ func (input ServiceInput) service(id string) Service {
 		LaunchMode:        strings.TrimSpace(input.LaunchMode),
 		URL:               normalizeAccessURL(input.URL),
 		CleanCommand:      normalizeCleanCommand(input.CleanCommand),
+		CleanPaths:        cleanPaths,
+		CleanTargets:      normalizeCleanTargets(input.CleanTargets),
 	}
 }
 

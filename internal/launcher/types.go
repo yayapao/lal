@@ -11,15 +11,16 @@ import (
 )
 
 const (
-	configVersion         = 12
+	configVersion         = 13
 	maxLogEntries         = 1200
 	maxCommandLength      = 1000
 	maxCleanCommandLength = 2000
 	stopTimeout           = 8 * time.Second
+	cleanupTimeout        = 30 * time.Second
 	healthGrace           = 12 * time.Second
 	healthEvery           = 1 * time.Second
 	healthTimeout         = 500 * time.Millisecond
-	defaultCleanCommand   = "rm -rf .next"
+	defaultCleanCommand   = "rm -rf .next/cache"
 	maxScriptNameLength   = 120
 	maxIconFileBytes      = 2 * 1024 * 1024
 	moduleService         = "service"
@@ -47,6 +48,8 @@ type Service struct {
 	LaunchMode        string         `json:"launchMode,omitempty"`
 	URL               string         `json:"url,omitempty"`
 	CleanCommand      string         `json:"cleanCommand"`
+	CleanPaths        []string       `json:"cleanPaths,omitempty"`
+	CleanTargets      []string       `json:"cleanTargets,omitempty"`
 }
 
 type ServiceInput struct {
@@ -65,6 +68,8 @@ type ServiceInput struct {
 	LaunchMode        string         `json:"launchMode,omitempty"`
 	URL               string         `json:"url"`
 	CleanCommand      string         `json:"cleanCommand"`
+	CleanPaths        []string       `json:"cleanPaths,omitempty"`
+	CleanTargets      []string       `json:"cleanTargets,omitempty"`
 }
 
 type ServiceView struct {
@@ -207,6 +212,7 @@ type serviceManager struct {
 	configWarn       string
 	emit             func(string, any)
 	stopTimeout      time.Duration
+	cleanupTimeout   time.Duration
 	healthGrace      time.Duration
 	healthEvery      time.Duration
 	healthTimeout    time.Duration

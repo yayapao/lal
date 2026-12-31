@@ -3,6 +3,7 @@ package launcher
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 func selectTargets(service Service, ids []string, defaults bool) ([]string, error) {
@@ -29,16 +30,15 @@ func (m *serviceManager) withProjectOperation(id string, action func(Service) er
 	m.mu.Lock()
 	service, ok := m.serviceByIDLocked(id)
 	root := parentID(id)
-	index := m.serviceIndexLocked(root)
-	if ok && index >= 0 && len(m.services[index].LaunchTargets) == 0 {
-		m.mu.Unlock()
-		return action(service)
-	}
 	if !ok {
 		m.mu.Unlock()
 		return fmt.Errorf("服务不存在")
 	}
 	if m.targetBusy[root] {
+		if len(service.LaunchTargets) == 0 && m.processes[root] != nil && m.lastStatus[root] != "stopping" {
+			m.mu.Unlock()
+			return nil
+		}
 		m.mu.Unlock()
 		return fmt.Errorf("项目正在执行启动或停止操作，请稍后再试")
 	}
@@ -136,6 +136,7 @@ func (m *serviceManager) RestartService(id string) error {
 }
 
 func (m *serviceManager) ClearNextCache(id string) error {
+	requestedID := id
 	id = parentID(id)
 	return m.withProjectOperation(id, func(service Service) error {
 		if len(service.LaunchTargets) == 0 {
@@ -150,7 +151,9 @@ func (m *serviceManager) ClearNextCache(id string) error {
 		if scriptBusy {
 			return fmt.Errorf("请先停止正在执行的 npm 脚本")
 		}
-		ids := m.activeTargetIDs(service)
+		selected := cleanupTargetIDs(service, requestedID)
+		active := m.activeTargetIDs(service)
+		ids := intersectIDs(active, selected)
 		if err := m.stopTargetIDs(ids); err != nil {
 			return err
 		}
@@ -161,9 +164,56 @@ func (m *serviceManager) ClearNextCache(id string) error {
 		if err != nil {
 			return fmt.Errorf("执行缓存清理脚本失败：%w", err)
 		}
-		m.appendLog(id, "system", "已执行缓存清理脚本："+service.CleanCommand)
+		m.appendLog(id, "system", "已执行缓存清理："+cleanupLabel(service))
 		return m.startTargetIDs(ids)
 	})
+}
+
+func cleanupTargetIDs(service Service, requestedID string) []string {
+	if len(service.LaunchTargets) == 0 {
+		return []string{service.ID}
+	}
+	if requestedID != service.ID {
+		if _, ok := targetServiceByID(service, requestedID); ok {
+			return []string{requestedID}
+		}
+	}
+	if len(service.CleanTargets) == 0 {
+		return runtimeIDs(service)
+	}
+	result := make([]string, 0, len(service.CleanTargets))
+	for _, targetID := range service.CleanTargets {
+		result = append(result, service.ID+"::"+targetID)
+	}
+	return result
+}
+
+func targetServiceByID(service Service, id string) (Service, bool) {
+	prefix := service.ID + "::"
+	if !strings.HasPrefix(id, prefix) {
+		return Service{}, false
+	}
+	targetID := strings.TrimPrefix(id, prefix)
+	for _, target := range service.LaunchTargets {
+		if target.ID == targetID {
+			return targetService(service, target), true
+		}
+	}
+	return Service{}, false
+}
+
+func intersectIDs(left, right []string) []string {
+	wanted := make(map[string]bool, len(right))
+	for _, id := range right {
+		wanted[id] = true
+	}
+	result := make([]string, 0, len(left))
+	for _, id := range left {
+		if wanted[id] {
+			result = append(result, id)
+		}
+	}
+	return result
 }
 
 func (m *serviceManager) defaultTargetsRunning(id string) bool {

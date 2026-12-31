@@ -30,6 +30,8 @@ type ProjectDetection struct {
 	ReleaseCommand    string          `json:"releaseCommand"`
 	URL               string          `json:"url"`
 	CleanCommand      string          `json:"cleanCommand"`
+	CleanPaths        []string        `json:"cleanPaths"`
+	CleanTargets      []string        `json:"cleanTargets"`
 	Scripts           []ProjectScript `json:"scripts"`
 	Sources           []string        `json:"sources"`
 	Warnings          []string        `json:"warnings"`

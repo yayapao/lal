@@ -34,6 +34,8 @@ export function useProjectDetection(initial: ServiceForm, editing: boolean) {
                         next.url = result.scripts.find(script => script.command === next.command)?.url ?? '';
                     }
                     if (!edited.current.has('launchTargets')) next.launchTargets = result.launchTargets ?? [];
+                    if (!edited.current.has('cleanPaths')) next.cleanPaths = result.cleanPaths ?? [];
+                    if (!edited.current.has('cleanTargets')) next.cleanTargets = result.cleanTargets ?? [];
                     if (!edited.current.has('category')) next.category = categoryOf(result);
                     if (next.launchTargets?.length) next.category = 'monorepo';
                     if (!edited.current.has('releaseCommand')) next.releaseCommand = result.releaseCommand ?? '';
@@ -79,6 +81,8 @@ export function useProjectDetection(initial: ServiceForm, editing: boolean) {
                 if (!edited.current.has('buildBeforeLaunch')) next.buildBeforeLaunch = false;
                 if (!edited.current.has('launchMode')) next.launchMode = 'debug';
                 if (!edited.current.has('cleanCommand')) next.cleanCommand = defaultCleanCommand;
+                if (!edited.current.has('cleanPaths')) next.cleanPaths = [];
+                if (!edited.current.has('cleanTargets')) next.cleanTargets = [];
             }
             if (field === 'launchTargets' && next.launchTargets?.length) next.category = 'monorepo';
             if (field === 'buildCommand') {
