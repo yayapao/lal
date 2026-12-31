@@ -106,6 +106,10 @@ open "$HOME/Applications/LAL.app"
 
 项目和 Workspace 保存在本机，无需账号。启动命令通过 zsh 执行并加载 `~/.zshrc`；请预先安装项目需要的运行环境，并确认配置的命令。「可访问」表示 TCP 端口可连接。
 
+### 让 Agent 配置 LAL
+
+LAL 自带本地 MCP 服务。接入一次后，可以让 Agent 添加或修改服务和游戏、调整 Workspace、设置 Monorepo 默认进程，桌面窗口关闭时也可使用。[MCP 接入与工具说明](reference/MCP.md)
+
 ## 更多
 
 - [配置与使用说明](reference/README.md)：多进程声明、游戏打包、本地数据与进程管理。

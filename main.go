@@ -1,9 +1,13 @@
 package main
 
 import (
+	"context"
 	"embed"
+	"lal/internal/automation"
 	"lal/internal/launcher"
 	"log"
+	"os"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -19,7 +23,32 @@ var appIcon []byte
 var statusIcon []byte
 
 func main() {
-	service := NewApp()
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	endpoint, err := automation.NewEndpoint(launcher.ConfigPath())
+	if err != nil {
+		return err
+	}
+	if len(os.Args) > 1 && os.Args[1] == "mcp" {
+		return endpoint.RunMCP(context.Background())
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	lock, err := endpoint.Reserve(ctx)
+	cancel()
+	if err != nil {
+		return err
+	}
+	defer lock.Close()
+	return runDesktop(endpoint)
+}
+
+func runDesktop(endpoint *automation.Endpoint) error {
+	service := NewApp(endpoint)
+	defer service.stopAutomation()
 	guard := &quitGuard{running: func() bool { return launcher.HasRunningProcesses(service.App) }}
 	app := application.New(application.Options{
 		Name: "LAL", Icon: appIcon, Description: "本地开发服务控制台",
@@ -60,7 +89,5 @@ func main() {
 	menu.AddSeparator()
 	menu.Add("退出 LAL").OnClick(func(*application.Context) { app.Quit() })
 	tray.SetMenu(menu)
-	if err := app.Run(); err != nil {
-		log.Fatal(err)
-	}
+	return app.Run()
 }

@@ -18,12 +18,12 @@ type App struct {
 	*serviceManager
 }
 
-func NewApp() *App {
-	return newAppWithConfigPath(defaultConfigPath())
+func NewApp(path string) *App {
+	return newAppWithConfigPath(path)
 }
 
 func newAppWithConfigPath(path string) *App {
-	return &App{serviceManager: newServiceManager(path), llm: newLLMStore(path)}
+	return &App{serviceManager: newServiceManager(path, true), llm: newLLMStore(path)}
 }
 
 func (a *App) ChooseDirectory(current string) (string, error) {

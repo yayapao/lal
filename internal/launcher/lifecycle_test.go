@@ -24,11 +24,11 @@ func TestQuitTracksManagedServicesAndScripts(t *testing.T) {
 func TestConfigPathOverride(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	t.Setenv("LAL_CONFIG_PATH", path)
-	if defaultConfigPath() != path {
+	if ConfigPath() != path {
 		t.Fatal("absolute config path override was ignored")
 	}
 	t.Setenv("LAL_CONFIG_PATH", "relative.json")
-	if defaultConfigPath() == "relative.json" {
+	if ConfigPath() == "relative.json" {
 		t.Fatal("relative config paths must not depend on the launch directory")
 	}
 }

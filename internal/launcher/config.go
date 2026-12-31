@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-func defaultConfigPath() string {
+func ConfigPath() string {
 	if path := os.Getenv("LAL_CONFIG_PATH"); filepath.IsAbs(path) {
 		return filepath.Clean(path)
 	}
@@ -20,7 +20,7 @@ func defaultConfigPath() string {
 	return filepath.Join(dir, "LAL", "config.json")
 }
 
-func newServiceManager(configPath string) *serviceManager {
+func newServiceManager(configPath string, persistMigrations bool) *serviceManager {
 	m := &serviceManager{
 		configPath:       configPath,
 		targetBusy:       make(map[string]bool),
@@ -42,17 +42,20 @@ func newServiceManager(configPath string) *serviceManager {
 		commandShell:     "/bin/zsh",
 		commandArgs:      []string{"-lc", shellCommandWrapper, "lal"},
 	}
-	if err := m.loadConfig(); err != nil {
+	if err := m.loadConfig(persistMigrations); err != nil {
 		m.configWarn = err.Error()
 	}
 	return m
 }
 
-func (m *serviceManager) loadConfig() error {
+func (m *serviceManager) loadConfig(persistMigrations bool) error {
 	data, err := os.ReadFile(m.configPath)
 	if errors.Is(err, os.ErrNotExist) {
 		m.services = []Service{}
-		return m.saveConfigLocked()
+		if persistMigrations {
+			return m.saveConfigLocked()
+		}
+		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("读取配置失败：%w", err)
@@ -115,7 +118,7 @@ func (m *serviceManager) loadConfig() error {
 		}
 	}
 	m.workspaces = m.workspaceNamesLocked()
-	if changed {
+	if changed && persistMigrations {
 		return m.saveConfigLocked()
 	}
 	return nil
@@ -191,11 +194,10 @@ func (m *serviceManager) CreateService(input ServiceInput) (ServiceView, error) 
 }
 
 func (m *serviceManager) UpdateService(id string, input ServiceInput) (ServiceView, error) {
-	updated := input.service(id)
-	if err := validateService(updated); err != nil {
-		return ServiceView{}, err
-	}
+	return m.updateService(id, func(Service) (ServiceInput, error) { return input, nil })
+}
 
+func (m *serviceManager) updateService(id string, edit func(Service) (ServiceInput, error)) (ServiceView, error) {
 	m.mu.Lock()
 	index := m.serviceIndexLocked(id)
 	if index < 0 {
@@ -210,11 +212,26 @@ func (m *serviceManager) UpdateService(id string, input ServiceInput) (ServiceVi
 		m.mu.Unlock()
 		return ServiceView{}, fmt.Errorf("请先停止正在执行的 npm 脚本")
 	}
+	previous := m.services[index]
+	input, err := edit(previous)
+	if err != nil {
+		m.mu.Unlock()
+		return ServiceView{}, err
+	}
+	updated := input.service(id)
+	if err := validateService(updated); err != nil {
+		m.mu.Unlock()
+		return ServiceView{}, err
+	}
+	if serviceEqual(previous, updated) {
+		view := m.serviceViewLocked(previous)
+		m.mu.Unlock()
+		return view, nil
+	}
 	if m.nameExistsLocked(updated.Name, id) {
 		m.mu.Unlock()
 		return ServiceView{}, fmt.Errorf("服务名称 %q 已存在", updated.Name)
 	}
-	previous := m.services[index]
 	m.services[index] = updated
 	if err := m.saveConfigLocked(); err != nil {
 		m.services[index] = previous
