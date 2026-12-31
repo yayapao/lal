@@ -69,10 +69,6 @@ export default function ServicesPane({loading, total, projects, view, onViewChan
     }, [view, projects, selectedId, onSelectService]);
     const changeView = (next: ServiceCategory) => {
         onViewChange(next); onClearSelection();
-        if (next === 'monorepo') {
-            const project = projects.find(service => service.id === selectedId) ?? projects[0];
-            if (project) onSelectService(project.id);
-        }
     };
 
     const toggleGroup = (name: string) => {

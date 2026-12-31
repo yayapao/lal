@@ -40,6 +40,12 @@ import {categoryOf, moduleOf, ungroupedWorkspace} from './types';
 import type {AppModule, ServiceCategory, BatchBusyState, DialogState, MenuState, OperationIssue, RightView, ServiceView, ToastState, WorkspaceGroup} from './types';
 import {needsDefaultStart, isActive, isStoppable} from './utils';
 
+type ServiceSelectionKey = 'game' | 'service:standalone' | 'service:monorepo';
+
+function selectionKey(module: AppModule, view: ServiceCategory): ServiceSelectionKey {
+    return module === 'game' ? 'game' : `service:${view}`;
+}
+
 function App() {
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [activeModule, setActiveModule] = useState<AppModule>('service');
@@ -62,6 +68,7 @@ function App() {
     const [toast, setToast] = useState<ToastState | null>(null);
     const [, setClock] = useState(0);
     const toastTimerRef = useRef<number | null>(null);
+    const selectionsRef = useRef<Record<ServiceSelectionKey, string>>({game: '', 'service:standalone': '', 'service:monorepo': ''});
 
     const showToast = useCallback((message: string, kind: ToastState['kind'] = 'success') => {
         setToast({message, kind});
@@ -81,7 +88,19 @@ function App() {
     const selectedService = activeServices.find(service => service.id === selectedId) ?? null;
     const selectedTargetId = logTarget.serviceId === selectedId && selectedService?.targetViews?.some(target => target.id === logTarget.targetId)
         ? logTarget.targetId : '';
-    const selectService = (id: string, targetId = '') => {
+    const rememberSelection = (id: string, module = activeModule, view = serviceView) => {
+        if (id) selectionsRef.current[selectionKey(module, view)] = id;
+    };
+    const rememberedSelection = (module: AppModule, view: ServiceCategory) => {
+        const key = selectionKey(module, view);
+        const candidates = services.filter(service => moduleOf(service) === module && (module === 'game' || categoryOf(service) === view));
+        const remembered = selectionsRef.current[key];
+        const selected = candidates.some(service => service.id === remembered) ? remembered : candidates[0]?.id ?? '';
+        selectionsRef.current[key] = selected;
+        return selected;
+    };
+    const selectService = (id: string, targetId = '', module = activeModule, view = serviceView) => {
+        rememberSelection(id, module, view);
         setSelectedId(id); setRightView('logs'); setLogTarget({serviceId: id, targetId});
     };
     const selectedUsage = selectedService ? resourceUsage[selectedService.id] : undefined;
@@ -91,10 +110,16 @@ function App() {
     const filteredServices = activeServices;
     const standaloneServices = services.filter(service => moduleOf(service) === 'service' && categoryOf(service) === 'standalone');
     const projects = services.filter(service => moduleOf(service) === 'service' && categoryOf(service) === 'monorepo');
-    const changeServiceView = (next: ServiceCategory) => { setServiceView(next); setCheckedIds(new Set()); };
+    const changeServiceView = (next: ServiceCategory) => {
+        rememberSelection(selectedId);
+        setServiceView(next); setCheckedIds(new Set());
+        setSelectedId(rememberedSelection('service', next));
+    };
     const openSearchResult = (service: ServiceView, targetId = '') => {
-        setActiveModule(moduleOf(service)); setServiceView(categoryOf(service)); setQuery(''); setCheckedIds(new Set());
-        selectService(service.id, targetId);
+        const module = moduleOf(service);
+        const view = categoryOf(service);
+        setActiveModule(module); setServiceView(view); setQuery(''); setCheckedIds(new Set());
+        selectService(service.id, targetId, module, view);
     };
     const workspaceGroups = useMemo(() => {
         const groups = new Map<string, WorkspaceGroup>();
@@ -121,14 +146,16 @@ function App() {
         setCacheTarget, setCacheBusyId, setScriptBusyId, setCheckedIds, setLogs, setRefreshing, setDownloadingLogs,
     });
     const changeModule = (next: AppModule) => {
+        rememberSelection(selectedId);
         setActiveModule(next); setQuery(''); setCheckedIds(new Set()); setRightView('logs'); setLogTarget({serviceId: '', targetId: ''});
-        setSelectedId(services.find(service => moduleOf(service) === next && (next === 'game' || categoryOf(service) === serviceView))?.id ?? '');
+        setSelectedId(rememberedSelection(next, serviceView));
     };
 
     useEffect(() => {
-        if (loading || selectedService) return;
-        setSelectedId(activeServices[0]?.id ?? '');
-    }, [activeServices, loading, selectedService, setSelectedId]);
+        if (loading) return;
+        const selected = rememberedSelection(activeModule, serviceView);
+        if (selected !== selectedId) setSelectedId(selected);
+    }, [activeModule, activeServices, loading, selectedId, serviceView]);
 
     useEffect(() => {
         const timer = window.setInterval(() => setClock(value => value + 1), 1000);
@@ -161,7 +188,7 @@ function App() {
                     lanIPv4={network.error ? '' : network.data?.interfaces.find(item => item.name === network.data?.primaryInterface)?.ipv4[0] ?? ''}
                     footer={<NetworkSummary network={network} active={rightView === 'network'} onDetails={() => setRightView('network')} onError={networkError}/>}
                     onAdd={() => setDialog({mode: 'create', module: 'game'})} onRefresh={() => void serviceActions.refreshAppState()}
-                    onSelect={id => { setSelectedId(id); setRightView('logs'); }} onToggle={game => void serviceActions.toggleService(game)}
+                    onSelect={id => selectService(id, '', 'game', serviceView)} onToggle={game => void serviceActions.toggleService(game)}
                     onBuild={(game, profileID) => void serviceActions.buildGame(game, profileID)} onModeChange={(game, mode) => void serviceActions.changeGameMode(game, mode)}
                     onReveal={game => void serviceActions.revealService(game)}
                     onWebChanged={refreshState} onWebError={networkError}
@@ -184,7 +211,7 @@ function App() {
                     onOpenWorkspaceManager={workspaceManager.open}
                     onAdd={() => setDialog({mode: 'create', module: 'service'})}
                     onSelectService={selectService}
-                    onOpenGit={service => { setSelectedId(service.id); setRightView('git'); }}
+                    onOpenGit={service => { selectService(service.id); setRightView('git'); }}
                     onToggleService={service => void serviceActions.toggleService(service)}
                     onCheckService={serviceActions.toggleChecked}
                     onOpenURL={service => void serviceActions.openServiceURL(service)}
@@ -216,7 +243,7 @@ function App() {
 
             {dialog && (
                 <ServiceDialog state={dialog} services={services} workspaces={workspaces} onClose={() => setDialog(null)} onSaved={async service => {
-                    setDialog(null); setActiveModule(moduleOf(service)); setServiceView(categoryOf(service)); selectService(service.id);
+                    setDialog(null); setActiveModule(moduleOf(service)); setServiceView(categoryOf(service)); selectService(service.id, '', moduleOf(service), categoryOf(service));
                     showToast(dialog.mode === 'create' ? `${service.name} 已添加` : `${service.name} 已更新`);
                     await refreshState();
                 }}/>

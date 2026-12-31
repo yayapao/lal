@@ -32,3 +32,21 @@ it('classifies projects separately and clears batch selections when switching ca
     expect(api.StartService).not.toHaveBeenCalled();
     expect(api.StopService).not.toHaveBeenCalled();
 });
+
+it('remembers the selected Monorepo when switching to Games and back', async () => {
+    const user = userEvent.setup();
+    const other = project('other', 'Other Mono');
+    const game = {...alphaService, id: 'game', name: 'Game', module: 'game', projectType: 'godot'};
+    api.GetAppState.mockResolvedValue({services: [project('mono', 'Mono'), other, game]});
+    render(<App/>);
+
+    await user.click(await screen.findByRole('button', {name: 'Monorepo 2'}));
+    const picker = screen.getByRole('combobox', {name: 'Monorepo 项目'}) as HTMLSelectElement;
+    await user.selectOptions(picker, 'other');
+    expect(picker.value).toBe('other');
+
+    await user.click(screen.getByRole('tab', {name: '游戏'}));
+    expect(screen.getByRole('heading', {name: 'Game'})).toBeDefined();
+    await user.click(screen.getByRole('tab', {name: '服务'}));
+    expect((screen.getByRole('combobox', {name: 'Monorepo 项目'}) as HTMLSelectElement).value).toBe('other');
+});
