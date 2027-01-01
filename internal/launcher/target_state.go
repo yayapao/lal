@@ -84,8 +84,29 @@ func (m *serviceManager) SetDefaultLaunchTargets(id string, ids []string) (Servi
 
 func (m *serviceManager) storeLogLocked(id string, entry LogEntry) {
 	entries := append(m.logs[id], entry)
-	if len(entries) > maxLogEntries {
-		entries = append([]LogEntry(nil), entries[len(entries)-maxLogEntries:]...)
+	if len(entries) > maxLogEntries || entry.Run != "" {
+		counts := map[string]int{}
+		runs := 0
+		for i := len(entries) - 1; i >= 0; i-- {
+			key := entries[i].Run
+			if key != "" && counts[key] == 0 {
+				runs++
+				if runs > 3 {
+					counts[key] = maxLogEntries
+				}
+			}
+			counts[key]++
+		}
+		kept := entries[:0]
+		for _, e := range entries {
+			if counts[e.Run] > maxLogEntries {
+				counts[e.Run]--
+				continue
+			}
+			kept = append(kept, e)
+		}
+		clear(entries[len(kept):])
+		entries = kept
 	}
 	m.logs[id] = entries
 }

@@ -73,6 +73,7 @@ type ServiceInput struct {
 }
 
 type ServiceView struct {
+	HTTPCheck bool `json:"httpCheck,omitempty"`
 	Service
 	GodotWeb            *GodotWebView `json:"godotWeb,omitempty"`
 	TargetViews         []ServiceView `json:"targetViews,omitempty"`
@@ -117,6 +118,7 @@ type AppState struct {
 }
 
 type LogEntry struct {
+	Run       string `json:"run,omitempty"`
 	TargetID  string `json:"targetId,omitempty"`
 	ServiceID string `json:"serviceId"`
 	Timestamp string `json:"timestamp"`
@@ -144,6 +146,7 @@ type configFile struct {
 }
 
 type processState struct {
+	httpCheck bool
 	cmd       *exec.Cmd
 	startedAt time.Time
 	done      chan struct{}

@@ -24,7 +24,7 @@ it('folds groups independently and retains their summary, selection, and state a
     expect(within(folded).getByText('2 个服务')).toBeDefined();
     expect(within(folded).getByText('已选 1')).toBeDefined();
     expect(folded.textContent).toContain('运行 1');
-    expect(folded.textContent).toContain('可访问 1');
+    expect(folded.textContent).toContain('端口已通 1');
     expect(folded.textContent).toContain('异常 1');
     await waitFor(() => expect(within(folded).getByText('128 MB')).toBeDefined());
     expect(screen.queryByRole('checkbox', {name: '选择 Alpha'})).toBeNull();

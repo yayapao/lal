@@ -603,6 +603,7 @@ export class LaunchTarget {
 }
 
 export class LogEntry {
+    "run"?: string;
     "targetId"?: string;
     "serviceId": string;
     "timestamp": string;
@@ -1133,6 +1134,7 @@ export class ServiceInput {
 }
 
 export class ServiceView {
+    "httpCheck"?: boolean;
     "category"?: string;
     "launchTargets"?: LaunchTarget[];
     "id": string;
@@ -1221,42 +1223,42 @@ export class ServiceView {
      * Creates a new ServiceView instance from a string or object.
      */
     static createFrom($$source: any = {}): ServiceView {
-        const $$createField1_0 = $$createType15;
-        const $$createField9_0 = $$createType17;
-        const $$createField10_0 = $$createType19;
-        const $$createField16_0 = $$createType2;
+        const $$createField2_0 = $$createType15;
+        const $$createField10_0 = $$createType17;
+        const $$createField11_0 = $$createType19;
         const $$createField17_0 = $$createType2;
-        const $$createField18_0 = $$createType23;
-        const $$createField19_0 = $$createType1;
-        const $$createField20_0 = $$createType25;
-        const $$createField37_0 = $$createType27;
+        const $$createField18_0 = $$createType2;
+        const $$createField19_0 = $$createType23;
+        const $$createField20_0 = $$createType1;
+        const $$createField21_0 = $$createType25;
+        const $$createField38_0 = $$createType27;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("launchTargets" in $$parsedSource) {
-            $$parsedSource["launchTargets"] = $$createField1_0($$parsedSource["launchTargets"]);
+            $$parsedSource["launchTargets"] = $$createField2_0($$parsedSource["launchTargets"]);
         }
         if ("buildProfiles" in $$parsedSource) {
-            $$parsedSource["buildProfiles"] = $$createField9_0($$parsedSource["buildProfiles"]);
+            $$parsedSource["buildProfiles"] = $$createField10_0($$parsedSource["buildProfiles"]);
         }
         if ("buildMatrix" in $$parsedSource) {
-            $$parsedSource["buildMatrix"] = $$createField10_0($$parsedSource["buildMatrix"]);
+            $$parsedSource["buildMatrix"] = $$createField11_0($$parsedSource["buildMatrix"]);
         }
         if ("cleanPaths" in $$parsedSource) {
-            $$parsedSource["cleanPaths"] = $$createField16_0($$parsedSource["cleanPaths"]);
+            $$parsedSource["cleanPaths"] = $$createField17_0($$parsedSource["cleanPaths"]);
         }
         if ("cleanTargets" in $$parsedSource) {
-            $$parsedSource["cleanTargets"] = $$createField17_0($$parsedSource["cleanTargets"]);
+            $$parsedSource["cleanTargets"] = $$createField18_0($$parsedSource["cleanTargets"]);
         }
         if ("godotWeb" in $$parsedSource) {
-            $$parsedSource["godotWeb"] = $$createField18_0($$parsedSource["godotWeb"]);
+            $$parsedSource["godotWeb"] = $$createField19_0($$parsedSource["godotWeb"]);
         }
         if ("targetViews" in $$parsedSource) {
-            $$parsedSource["targetViews"] = $$createField19_0($$parsedSource["targetViews"]);
+            $$parsedSource["targetViews"] = $$createField20_0($$parsedSource["targetViews"]);
         }
         if ("packageInfo" in $$parsedSource) {
-            $$parsedSource["packageInfo"] = $$createField20_0($$parsedSource["packageInfo"]);
+            $$parsedSource["packageInfo"] = $$createField21_0($$parsedSource["packageInfo"]);
         }
         if ("port" in $$parsedSource) {
-            $$parsedSource["port"] = $$createField37_0($$parsedSource["port"]);
+            $$parsedSource["port"] = $$createField38_0($$parsedSource["port"]);
         }
         return new ServiceView($$parsedSource as Partial<ServiceView>);
     }

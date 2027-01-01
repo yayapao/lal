@@ -20,7 +20,13 @@ export default function GlobalSearchPane({query, services, loading, iconURLs, on
     }
     return <section className="global-search-pane" aria-label="全局搜索结果">
         <div className="pane-heading"><span>搜索结果</span><span className="service-count">{results.length}</span></div>
-        <div className="global-search-list">
+        <div className="global-search-list" onKeyDown={e=>{
+                const el=e.target as HTMLElement;
+                if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+                    e.preventDefault();((e.key==='ArrowDown'?el.nextElementSibling:el.previousElementSibling) as HTMLElement|null)?.focus()
+                }
+                if(e.key==='Escape'){document.querySelector<HTMLInputElement>('.titlebar-search input')?.focus();document.querySelector<HTMLButtonElement>('.titlebar-search button')?.click()}
+            }}>
             {loading ? <div className="empty-state">正在载入项目…</div> : results.length === 0 ? <div className="empty-state"><Search size={25}/><span>没有匹配的项目或进程</span></div>
                 : results.map(({service, target}) => {
                     const label = moduleOf(service) === 'game' ? '游戏' : categoryOf(service) === 'monorepo' ? 'Monorepo' : '普通服务';

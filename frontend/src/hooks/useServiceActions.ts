@@ -1,3 +1,4 @@
+import {createGroupRun} from './groupRun';
 import {requestPortAction} from './usePortActions';
 import type {Dispatch, SetStateAction} from 'react';
 import {
@@ -8,7 +9,6 @@ import {
     ClearNextCache,
     DeleteService,
     DownloadLogs,
-    GetLogs,
     OpenServiceURL,
     RevealService,
     RestartService,
@@ -45,7 +45,6 @@ type ServiceActionContext = {
     setCacheBusyId: Dispatch<SetStateAction<string>>;
     setScriptBusyId: Dispatch<SetStateAction<string>>;
     setCheckedIds: Dispatch<SetStateAction<Set<string>>>;
-    setLogs: Dispatch<SetStateAction<LogEntry[]>>;
     setRefreshing: Dispatch<SetStateAction<boolean>>;
     setDownloadingLogs: Dispatch<SetStateAction<boolean>>;
 };
@@ -53,7 +52,7 @@ type ServiceActionContext = {
 export function useServiceActions(context: ServiceActionContext) {
     const {selectedId, logs, checkedServices, filteredServices, allVisibleChecked, cacheTarget, deleteTarget,
         refreshState, showToast, setBusyIds, setBatchBusy, setOperationIssue, setMenu, setDialog, setDeleteTarget,
-        setCacheTarget, setCacheBusyId, setScriptBusyId, setCheckedIds, setLogs, setRefreshing, setDownloadingLogs} = context;
+        setCacheTarget, setCacheBusyId, setScriptBusyId, setCheckedIds, setRefreshing, setDownloadingLogs} = context;
 
     const handlePort = (service: ServiceView) => requestPortAction(service, setOperationIssue,
         () => setDialog({mode: 'edit', service}), refreshState, showToast);
@@ -111,20 +110,18 @@ export function useServiceActions(context: ServiceActionContext) {
         }
     };
 
-    const runBatchAction = async (action: 'start' | 'stop', selected: boolean) => {
-        const ids = (selected ? checkedServices : context.batchServices).map(service => service.id);
-        if (selected && ids.length === 0) return;
-        setBatchBusy(`${selected ? 'selected' : 'all'}-${action}`);
+    const runSelectedBatch = async (action: 'start' | 'stop') => {
+        const ids = checkedServices.map(service => service.id);
+        if (ids.length === 0) return;
+        setBatchBusy(`selected-${action}`);
         try {
             const result = await (action === 'start' ? StartServices(ids) : StopServices(ids));
             const verb = action === 'start' ? '启动' : '停止';
-            const scope = selected ? '选中服务' : '服务';
+            const scope = '选中服务';
             if ((result.errors ?? []).length > 0) {
                 setOperationIssue({title: `部分${scope}${verb}失败`, message: result.errors.join('\n\n')});
             } else if (result.changed === 0) {
-                showToast(selected
-                    ? action === 'start' ? '选中的服务都已在运行' : '选中的服务均未运行'
-                    : action === 'start' ? '所有服务都已在运行' : '当前没有运行中的服务');
+                showToast(action === 'start' ? '选中的服务都已在运行' : '选中的服务均未运行');
             } else {
                 showToast(`已${verb} ${result.changed} 个${scope}`);
             }
@@ -135,8 +132,12 @@ export function useServiceActions(context: ServiceActionContext) {
         }
     };
 
-    const runBatch = (action: 'start' | 'stop') => runBatchAction(action, false);
-    const runSelectedBatch = (action: 'start' | 'stop') => runBatchAction(action, true);
+    const runBatch = (action: 'start' | 'stop') => {
+        const items = context.batchServices.filter(service => action === 'stop' ? isActive(service) : !isActive(service));
+        if (!items.length) return;
+        groupRun(items, action, '全部普通服务');
+    };
+
 
     const toggleChecked = (id: string) => {
         setCheckedIds(current => {
@@ -208,7 +209,7 @@ export function useServiceActions(context: ServiceActionContext) {
         setRefreshing(true);
         try {
             await refreshState(true);
-            if (selectedId) setLogs((await GetLogs(selectedId)) ?? []);
+
             showToast('状态已刷新');
         } catch (error) {
             showToast(errorMessage(error), 'error');
@@ -250,7 +251,7 @@ export function useServiceActions(context: ServiceActionContext) {
 
     const clearSelectedLogs = async () => {
         if (!selectedId) return;
-        try { await ClearLogs(selectedId); setLogs([]); }
+        try { await ClearLogs(selectedId); }
         catch (error) { showToast(errorMessage(error), 'error'); }
     };
 
@@ -276,8 +277,9 @@ export function useServiceActions(context: ServiceActionContext) {
         } catch (error) { showToast(errorMessage(error), 'error'); }
     };
 
+    const groupRun=createGroupRun(context);
     return {
-        toggleService, buildGame, changeGameMode, runBatch, runSelectedBatch, toggleChecked, toggleVisibleSelection, openMenu,
+        groupRun,toggleService, buildGame, changeGameMode, runBatch, runSelectedBatch, toggleChecked, toggleVisibleSelection, openMenu,
         revealService, openServiceURL, runPackageScript, stopPackageScript, refreshAppState,
         restartService, confirmClearNextCache, clearSelectedLogs, downloadSelectedLogs, confirmDelete,
     };

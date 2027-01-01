@@ -4,7 +4,8 @@ import type {ReactNode} from 'react';
 import type {ResourceUsage, WorkspaceGroup} from '../types';
 import {formatCPU, formatMemory, isActive, serviceVisualState} from '../utils';
 
-export default function WorkspaceGroupSection({group, collapsed, checkedIds, resourceUsage, onToggle, children}: {
+export default function WorkspaceGroupSection({actions,group, collapsed, checkedIds, resourceUsage, onToggle, children}: {
+    actions:ReactNode;
     group: WorkspaceGroup;
     collapsed: boolean;
     checkedIds: Set<string>;
@@ -14,7 +15,7 @@ export default function WorkspaceGroupSection({group, collapsed, checkedIds, res
 }) {
     const contentId = useId();
     const active = group.services.filter(isActive);
-    const ready = group.services.filter(service => serviceVisualState(service) === 'ready' || (service.port?.accessible && !service.port.previewOnly)).length;
+    const ready = group.services.filter(service => serviceVisualState(service) === 'ready' || !isActive(service) && (service.port?.accessible && !service.port.previewOnly)).length;
     const issues = group.services.filter(service => ['failed', 'unreachable', 'invalid', 'conflict'].includes(serviceVisualState(service)));
     const checked = group.services.filter(service => checkedIds.has(service.id)).length;
     const samples = active.map(service => resourceUsage[service.id]).filter((usage): usage is ResourceUsage => Boolean(usage));
@@ -23,7 +24,7 @@ export default function WorkspaceGroupSection({group, collapsed, checkedIds, res
     const memory = samples.reduce((total, usage) => total + usage.memoryBytes, 0);
     const issueTitle = issues.map(service => `${service.name}：${!service.pathExists ? '路径失效' : service.lastError || service.healthInfo || '异常'}`).join('\n');
 
-    return <div className="workspace-group">
+    return <div className="workspace-group">{actions}
         <button className={`workspace-heading${issues.length > 0 ? ' has-issues' : ''}`} type="button" onClick={onToggle}
             aria-expanded={!collapsed} aria-controls={contentId} aria-label={`${collapsed ? '展开' : '收起'} ${group.name}`}
             title={`${collapsed ? '展开' : '收起'} ${group.name}`}>
@@ -35,7 +36,7 @@ export default function WorkspaceGroupSection({group, collapsed, checkedIds, res
             </span>
             <span className="workspace-summary">
                 <span className={active.length > 0 ? 'workspace-running' : ''}>运行 <strong>{active.length}</strong></span>
-                <span className={ready > 0 ? 'workspace-ready' : ''}>可访问 <strong>{ready}</strong></span>
+                <span className={ready > 0 ? 'workspace-ready' : ''}>端口已通 <strong>{ready}</strong></span>
                 <span className={issues.length > 0 ? 'workspace-issues' : ''} title={issueTitle}>异常 <strong>{issues.length}</strong></span>
                 {collapsed && hasResources && <>
                     <span className="workspace-cpu">CPU <strong>{formatCPU(cpu)}</strong></span>

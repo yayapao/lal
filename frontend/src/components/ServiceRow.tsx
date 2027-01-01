@@ -1,6 +1,6 @@
 import PortNotice from './PortNotice';
 import {portActionLabel} from '../hooks/usePortActions';
-import {CircleAlert, Ellipsis, ExternalLink, LoaderCircle, Play, Square} from 'lucide-react';
+import {Star,CircleAlert, Ellipsis, ExternalLink, LoaderCircle, Play, Square} from 'lucide-react';
 import type {KeyboardEvent} from 'react';
 import GitBadge from './GitBadge';
 import ProjectIcon from './ProjectIcon';
@@ -8,8 +8,8 @@ import StatusLabel from './StatusLabel';
 import {displayURL, formatCPU, formatMemory, formatUptime, isActive, serviceVisualState} from '../utils';
 import type {GitStatus, ResourceUsage, ServiceView} from '../types';
 
-export default function ServiceRow({service, usage, selected, checked, busy, selectionDisabled, iconURL, gitStatus, onOpenGit, onSelect, onCheck, onToggle, onOpenURL, onMenu}: {
-    service: ServiceView; usage?: ResourceUsage; selected: boolean; checked: boolean; busy: boolean; selectionDisabled: boolean; iconURL?: string;
+export default function ServiceRow({favorite,onStar,service, usage, selected, checked, busy, selectionDisabled, iconURL, gitStatus, onOpenGit, onSelect, onCheck, onToggle, onOpenURL, onMenu}: {
+    favorite:boolean;onStar:()=>void;service: ServiceView; usage?: ResourceUsage; selected: boolean; checked: boolean; busy: boolean; selectionDisabled: boolean; iconURL?: string;
     gitStatus?: GitStatus; onOpenGit: () => void;
     onSelect: () => void; onCheck: () => void; onToggle: () => void;
     onOpenURL: () => void;
@@ -30,7 +30,7 @@ export default function ServiceRow({service, usage, selected, checked, busy, sel
                 <ProjectIcon projectType={service.projectType} projectName={service.name} iconURL={iconURL}/>
             </div>
             <div className="service-copy">
-                <div className="service-name-line"><h3 title={[service.name, service.pid > 0 ? `PID ${service.pid}` : '', service.startedAt && isActive(service) ? formatUptime(service.startedAt) : ''].filter(Boolean).join(' · ')}>{service.name}</h3>{service.pid > 0 && <span className="pid">PID {service.pid}</span>}{service.startedAt && isActive(service) && <span className="uptime">{formatUptime(service.startedAt)}</span>}
+                <div className="service-name-line"><h3 title={[service.name,service.directory,service.command, service.pid > 0 ? `PID ${service.pid}` : '', service.startedAt && isActive(service) ? formatUptime(service.startedAt) : ''].filter(Boolean).join(' · ')}>{service.name}</h3>{service.pid > 0 && <span className="pid">PID {service.pid}</span>}{service.startedAt && isActive(service) && <span className="uptime">{formatUptime(service.startedAt)}</span>}
                 </div>
                 <div className={service.pathExists ? 'service-path' : 'service-path path-invalid'} title={service.directory}>{!service.pathExists && <CircleAlert size={12}/>}<span>{service.directory}</span></div>
                 <div className="service-meta">
@@ -39,13 +39,14 @@ export default function ServiceRow({service, usage, selected, checked, busy, sel
                 <div className="service-links">
                     <GitBadge status={gitStatus} name={service.name} onOpen={onOpenGit}/>
                     {service.url && <button className="service-url" type="button" onClick={event => { event.stopPropagation(); onOpenURL(); }} title={`打开 ${service.url}`}>
-                        <ExternalLink size={11}/><span>{displayURL(service.url)}</span>
+                        <ExternalLink size={11}/><span>{displayURL(service.url).replace(/^(localhost|127\.0\.0\.1)(?=:\d+)/, '')}</span>
                     </button>}
                 </div>
                 <PortNotice service={service}/>
                 {service.lastError && !(service.port && service.lastError.startsWith('启动失败：端口')) && <div className="service-error" title={service.lastError}>{service.lastError}</div>}
             </div>
             <div className="service-side">
+                <button className="wb-star" aria-label={'收藏 '+service.name} aria-pressed={favorite} onClick={e=>{e.stopPropagation();onStar()}}><Star size={13}/></button>
                 <StatusLabel service={service}/>
                 <div className="row-actions">
                     <button className={`icon-button ${portLabel ? 'port-action-button' : isActive(service) ? 'stop-button' : 'start-button'}`} type="button"

@@ -40,7 +40,7 @@ func TestRunPackageScriptIsIndependentOfServiceProcess(t *testing.T) {
 	}
 }
 
-func TestRunPackageScriptClearsPreviousLogsBeforeCommand(t *testing.T) {
+func TestRunPackageScriptPreservesPreviousLogs(t *testing.T) {
 	app := testApp(t)
 	projectDir := t.TempDir()
 	manifest := `{"name":"scripts","scripts":{"hello":"echo package script ran"}}`
@@ -64,8 +64,8 @@ func TestRunPackageScriptClearsPreviousLogsBeforeCommand(t *testing.T) {
 		}
 		return false
 	})
-	if logContains(app.GetLogs(service.ID), "stale log") {
-		t.Fatal("package script did not clear previous logs")
+	if !logContains(app.GetLogs(service.ID), "stale log") {
+		t.Fatal("package script lost previous logs")
 	}
 	if !logContains(app.GetLogs(service.ID), "package script ran") {
 		t.Fatalf("script output missing in logs: %#v", app.GetLogs(service.ID))

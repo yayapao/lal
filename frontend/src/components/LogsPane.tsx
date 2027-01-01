@@ -7,7 +7,9 @@ import StatusLabel from './StatusLabel';
 import {displayURL} from '../utils';
 import type {AppModule, GitStatus, LogEntry, ResourceUsage, ServiceView} from '../types';
 import {gitCounts} from '../gitUtils';
-import {useLayoutEffect, useMemo, useRef} from 'react';
+import WorkbenchTools from './WorkbenchTools';
+import LogFinder from './LogFinder';
+import {useState,useLayoutEffect, useMemo, useRef} from 'react';
 import {analyzeBuildLogs, createRepairPrompt, failurePosition} from '../buildDiagnostics';
 import BuildFailureActions from './BuildFailureActions';
 import ProjectIcon from './ProjectIcon';
@@ -38,8 +40,17 @@ export default function LogsPane({service, selectedTargetId, onSelectTarget, log
 }) {
     const selectedTarget = service?.targetViews?.find(target => target.id === selectedTargetId);
     const activeFilter = selectedTarget?.id ?? '';
-    const visibleLogs = activeFilter ? logs.filter(entry => entry.targetId === activeFilter) : logs;
-    const visibleBlocks = activeFilter ? groupLogEntries(visibleLogs) : logBlocks;
+    const [source,setSource]=useState<string|null>(null);
+    useLayoutEffect(()=>setSource(null),[service?.id]);
+    const runs=useMemo(()=>[...new Set(logs.map(e=>e.run).filter((r):r is string=>!!r))].reverse(),[logs]);
+    const lastRun=useRef(runs[0]);
+    useLayoutEffect(()=>{
+        if(autoScroll && lastRun.current!==runs[0])setSource(null);
+        lastRun.current=runs[0];
+    },[runs,autoScroll]);
+    const currentRun=activeFilter?'':source!==null && (!source || runs.includes(source))?source:runs[0]??'';
+    const visibleLogs=useMemo(()=>logs.filter(e=>(e.run??'')===currentRun && (!activeFilter||e.targetId===activeFilter)),[logs,currentRun,activeFilter]);
+    const visibleBlocks = useMemo(()=>activeFilter || runs.length ? groupLogEntries(visibleLogs) : logBlocks,[visibleLogs,activeFilter,runs,logBlocks]);
     const diagnosticsService = selectedTarget ?? service;
     const urlService = selectedTarget ?? service;
     const viewportRef = useRef<HTMLDivElement>(null);
@@ -49,7 +60,7 @@ export default function LogsPane({service, selectedTargetId, onSelectTarget, log
         ? createRepairPrompt(diagnosticsService, visibleBlocks, diagnostics.latest) : '', [diagnosticsService, visibleBlocks, diagnostics.latest]);
     useLayoutEffect(() => {
         if (autoScroll && viewportRef.current) viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
-    }, [logs, autoScroll, service?.id, activeFilter]);
+    }, [logs, autoScroll, service?.id, activeFilter,currentRun]);
     return <section className="logs-pane" aria-label={`${noun}日志`}>
         <div className="log-heading">
             <div className="log-title">{module === 'game' ? service ? <ProjectIcon projectType={service.projectType} projectName={service.name} iconURL={iconURL}/> : <GamepadIcon size={20}/> : <TerminalSquare size={17}/>}
@@ -61,19 +72,27 @@ export default function LogsPane({service, selectedTargetId, onSelectTarget, log
                 </button>}
                 <button className={autoScroll ? 'icon-button subtle is-pressed' : 'icon-button subtle'} type="button" role="switch" aria-checked={autoScroll}
                     onClick={onToggleAutoScroll} aria-label="自动跟随日志" title="自动跟随日志" disabled={!service}><ListEnd size={16}/></button>
-                <button className="icon-button subtle" type="button" onClick={onDownloadLogs} aria-label={activeFilter ? '下载全部进程日志' : '下载日志'} title={activeFilter ? '下载全部进程日志' : '下载日志'}
+                <button className="icon-button subtle" type="button" onClick={onDownloadLogs} aria-label={activeFilter || runs.length ? '下载全部进程日志' : '下载日志'} title={activeFilter || runs.length ? '下载全部进程日志' : '下载日志'}
                     disabled={!service || logs.length === 0 || downloadingLogs}>{downloadingLogs ? <LoaderCircle className="spin" size={16}/> : <Download size={16}/>}</button>
-                <button className="icon-button subtle" type="button" onClick={onClearLogs} aria-label={activeFilter ? '清空全部进程日志' : '清空日志'} title={activeFilter ? '清空全部进程日志' : '清空日志'} disabled={!service || logs.length === 0}><Trash2 size={16}/></button>
+                <button className="icon-button subtle" type="button" onClick={()=>{if(window.confirm('清空此项目全部进程和脚本记录？'))onClearLogs()}} aria-label={activeFilter || runs.length ? '清空全部进程日志' : '清空日志'} title={activeFilter || runs.length ? '清空全部进程日志' : '清空日志'} disabled={!service || logs.length === 0}><Trash2 size={16}/></button>
             </div>
         </div>
         {service && <div className="log-git-summary"><GitBadge status={gitStatus} name={service.name} onOpen={onOpenGit}/>
             <span>{gitStatus && gitCounts(gitStatus)}</span><button className="text-button" type="button" onClick={onOpenGit}>Git 详情</button></div>}
-        <ResourceMonitor service={service} usage={usage} history={history}/>
+        {service && module==='service'?<WorkbenchTools key={service.directory+service.id} service={service} usage={usage} history={history}/>:<ResourceMonitor service={service} usage={usage} history={history}/>}
         {service?.packageInfo && <PackagePanel key={service.id} service={service} busy={scriptBusy}
             onRun={scriptName => onRunScript(service, scriptName)} onStop={() => onStopScript(service)}/>}
+        <div className="wb-bar">
+            {runs.length>0 && !activeFilter?<select aria-label="日志来源" value={currentRun} onChange={e=>setSource(e.target.value)}>
+            <option value="">服务日志</option>{runs.map(run=><option key={run} value={run}>{run.slice(run.indexOf(' ')+1)} · {new Date(run.split(' ')[0]).toLocaleTimeString()}</option>)}</select>:<strong>运行日志</strong>}
+            {visibleLogs.length>=1200 && <small>仅保留最近 1200 条</small>}
+            {!autoScroll && <button onClick={onToggleAutoScroll}>回到最新 ↓</button>}
+            <LogFinder key={service?.id} blocks={visibleBlocks} viewport={viewportRef} pause={()=>{if(autoScroll)onToggleAutoScroll()}}/>
+        </div>
         {service && repairPrompt && <BuildFailureActions key={`${service.id}-${diagnostics.latest?.end}-${visibleBlocks[diagnostics.latest!.end].timestamp}`}
-            service={diagnosticsService ?? service} prompt={repairPrompt}/>}
-        <div className="log-viewport" ref={viewportRef}>
+            service={diagnosticsService ?? service} summary={visibleBlocks[diagnostics.latest!.start].text.split('\n')[0].slice(0,140)} prompt={repairPrompt} locate={()=>{if(autoScroll)onToggleAutoScroll();viewportRef.current?.querySelectorAll('.log-line')[diagnostics.latest!.start]?.scrollIntoView?.({block:'center'})}}
+            retry={currentRun && !scriptBusy && service.scriptStatus!=='running'?()=>{setSource(null);onRunScript(service,currentRun.slice(currentRun.indexOf(' ')+1))}:undefined}/>}
+        <div className="log-viewport" ref={viewportRef} onWheel={e=>{if(e.deltaY<0 && autoScroll)onToggleAutoScroll()}}>
             {!service ? <div className="console-empty">未选择{noun}</div>
                 : visibleLogs.length === 0 ? <div className="console-empty">暂无日志</div>
                     : <div className="log-lines">{visibleBlocks.map((entry, index) => (

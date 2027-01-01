@@ -86,6 +86,7 @@ func (m *serviceManager) serviceViewLocked(service Service) ServiceView {
 		}
 		view.PID = process.cmd.Process.Pid
 		view.StartedAt = process.startedAt.Format(time.RFC3339)
+		view.HTTPCheck = process.httpCheck
 		view.Health = m.health[service.ID]
 		view.HealthInfo = m.healthInfo[service.ID]
 		if view.Health == "" {

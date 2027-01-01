@@ -46,7 +46,12 @@ function selectionKey(module: AppModule, view: ServiceCategory): ServiceSelectio
     return module === 'game' ? 'game' : `service:${view}`;
 }
 
+import {useLibrary} from './hooks/useLibrary';
+import './styles/workbench.css';
+
 function App() {
+    const library=useLibrary();
+    const [jump,setJump]=useState({id:''});
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [activeModule, setActiveModule] = useState<AppModule>('service');
     const [serviceView, setServiceView] = useState<ServiceCategory>('standalone');
@@ -76,7 +81,7 @@ function App() {
         toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
     }, []);
 
-    const {services, workspaces, selectedId, setSelectedId, checkedIds, setCheckedIds, logs, setLogs, loading, refreshState, iconRefreshKey} = useServiceState(showToast);
+    const {services, workspaces, selectedId, setSelectedId, checkedIds, setCheckedIds, logs, loading, refreshState, iconRefreshKey} = useServiceState(showToast);
     const workspaceManager = useWorkspaceManager(services, workspaces, refreshState, showToast);
     const {resourceUsage, resourceHistory} = useResourceUsage();
     const iconURLs = useServiceIcons(services, iconRefreshKey);
@@ -107,7 +112,7 @@ function App() {
     const selectedResourceHistory = selectedService ? resourceHistory[selectedService.id] ?? [] : [];
     const logBlocks = useMemo(() => groupLogEntries(logs), [logs]);
     const runningCount = activeServices.filter(isActive).length;
-    const filteredServices = activeServices;
+    const filteredServices = activeModule==='service' && serviceView==='standalone'?activeServices.filter(library.matches):activeServices;
     const standaloneServices = services.filter(service => moduleOf(service) === 'service' && categoryOf(service) === 'standalone');
     const projects = services.filter(service => moduleOf(service) === 'service' && categoryOf(service) === 'monorepo');
     const changeServiceView = (next: ServiceCategory) => {
@@ -116,6 +121,7 @@ function App() {
         setSelectedId(rememberedSelection('service', next));
     };
     const openSearchResult = (service: ServiceView, targetId = '') => {
+        library.setFilter('全部');setJump({id:service.id});
         const module = moduleOf(service);
         const view = categoryOf(service);
         setActiveModule(module); setServiceView(view); setQuery(''); setCheckedIds(new Set());
@@ -132,7 +138,7 @@ function App() {
         return [...groups.values()].sort((a, b) => a.name === ungroupedWorkspace ? 1 : b.name === ungroupedWorkspace ? -1 : a.name.localeCompare(b.name, 'zh-CN'));
     }, [filteredServices]);
     const showWorkspaceGroups = workspaceGroups.length > 1 || workspaceGroups[0]?.name !== ungroupedWorkspace;
-    const checkedServices = useMemo(() => activeServices.filter(service => checkedIds.has(service.id)), [checkedIds, activeServices]);
+    const checkedServices = filteredServices.filter(service => checkedIds.has(service.id));
     const checkedStartableCount = checkedServices.filter(service => needsDefaultStart(service)).length;
     const checkedStoppableCount = checkedServices.filter(isStoppable).length;
     const visibleCheckedCount = filteredServices.filter(service => checkedIds.has(service.id)).length;
@@ -143,7 +149,7 @@ function App() {
         onSelectService: selectService,
         selectedId, logs, checkedServices, filteredServices, batchServices: standaloneServices, allVisibleChecked, cacheTarget, deleteTarget,
         refreshState, showToast, setBusyIds, setBatchBusy, setOperationIssue, setMenu, setDialog, setDeleteTarget,
-        setCacheTarget, setCacheBusyId, setScriptBusyId, setCheckedIds, setLogs, setRefreshing, setDownloadingLogs,
+        setCacheTarget, setCacheBusyId, setScriptBusyId, setCheckedIds, setRefreshing, setDownloadingLogs,
     });
     const changeModule = (next: AppModule) => {
         rememberSelection(selectedId);
@@ -193,7 +199,7 @@ function App() {
                     onReveal={game => void serviceActions.revealService(game)}
                     onWebChanged={refreshState} onWebError={networkError}
                     onOpenURL={game => void serviceActions.openServiceURL(game)} onMenu={(event, game) => serviceActions.openMenu(event, game)}/>
-                : <ServicesPane loading={loading} total={standaloneServices.length} projects={projects} view={serviceView} onViewChange={changeServiceView} monorepoCount={projects.length} selectedId={selectedId}
+                : <ServicesPane library={{...library,setFilter:f=>{library.setFilter(f);setCheckedIds(new Set())}}} jump={jump} groupRun={serviceActions.groupRun} allServices={standaloneServices} loading={loading} total={standaloneServices.length} projects={projects} view={serviceView} onViewChange={changeServiceView} monorepoCount={projects.length} selectedId={selectedId}
                     refreshing={refreshing} onRefresh={() => void serviceActions.refreshAppState()}
                     onDefaultsSaved={() => void refreshState()}
                     selectedTargetId={selectedTargetId} onSelectTarget={selectService}

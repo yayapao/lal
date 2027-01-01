@@ -55,7 +55,7 @@ func (m *serviceManager) RunPackageScript(id, name string) error {
 	m.scriptStatus[id] = "running"
 	m.scriptStatusInfo[id] = ""
 	m.mu.Unlock()
-	m.ClearLogs(id)
+	run := time.Now().UTC().Format(time.RFC3339Nano) + " " + name
 
 	args := append(append([]string(nil), m.commandArgs...), fmt.Sprintf("npm run --silent %s", shellQuote(name)))
 	cmd := exec.Command(m.commandShell, args...)
@@ -80,11 +80,11 @@ func (m *serviceManager) RunPackageScript(id, name string) error {
 	m.mu.Lock()
 	m.scriptProcesses[id] = process
 	m.mu.Unlock()
-	m.appendLog(id, "system", fmt.Sprintf("已启动 npm 脚本：%s", name))
+	m.appendRun(id, run, "system", fmt.Sprintf("已启动 npm 脚本：%s", name))
 	m.emitState(id)
-	go m.captureOutput(id, "stdout", stdout)
-	go m.captureOutput(id, "stderr", stderr)
-	go m.waitForPackageScript(id, process, name)
+	go m.captureRun(id, run, "stdout", stdout)
+	go m.captureRun(id, run, "stderr", stderr)
+	go m.waitForPackageScript(id, process, name, run)
 	return nil
 }
 
@@ -146,7 +146,7 @@ func (m *serviceManager) failPackageScript(id, name string, err error) {
 	m.emitState(id)
 }
 
-func (m *serviceManager) waitForPackageScript(id string, process *processState, name string) {
+func (m *serviceManager) waitForPackageScript(id string, process *processState, name, run string) {
 	err := process.cmd.Wait()
 
 	m.mu.Lock()
@@ -175,11 +175,11 @@ func (m *serviceManager) waitForPackageScript(id string, process *processState, 
 
 	switch status {
 	case "stopped":
-		m.appendLog(id, "system", fmt.Sprintf("npm 脚本已停止：%s", name))
+		m.appendRun(id, run, "system", fmt.Sprintf("npm 脚本已停止：%s", name))
 	case "failed":
-		m.appendLog(id, "system", fmt.Sprintf("npm 脚本异常退出：%s", info))
+		m.appendRun(id, run, "system", fmt.Sprintf("npm 脚本异常退出：%s", info))
 	default:
-		m.appendLog(id, "system", fmt.Sprintf("npm 脚本已完成：%s", name))
+		m.appendRun(id, run, "system", fmt.Sprintf("npm 脚本已完成：%s", name))
 	}
 	m.emitState(id)
 }

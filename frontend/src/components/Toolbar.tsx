@@ -10,7 +10,7 @@ export default function Toolbar({query, module, onModuleChange, onQueryChange, o
     const search = useRef<HTMLInputElement>(null);
     useEffect(() => {
         const focusSearch = (event: KeyboardEvent) => {
-            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f') {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !document.querySelector('[role=dialog],[role=alertdialog]')) {
                 event.preventDefault(); search.current?.focus(); search.current?.select();
             }
         };
@@ -27,8 +27,13 @@ export default function Toolbar({query, module, onModuleChange, onQueryChange, o
         </div>
         <label className="search-field titlebar-search">
             <Search size={15}/>
-            <input ref={search} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="全局搜索" aria-label="全局搜索"/>
-            {query ? <button type="button" onClick={() => onQueryChange('')} aria-label="清除搜索" title="清除搜索"><X size={14}/></button> : <kbd>⌘ F</kbd>}
+            <input ref={search} onKeyDown={e=>{
+                if(e.key==='Escape'){onQueryChange('');search.current?.blur()}
+                const first=document.querySelector<HTMLButtonElement>('.global-search-result');
+                if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+                if(e.key==='Enter'&&!e.nativeEvent.isComposing)first?.click();
+            }} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="全局搜索" aria-label="全局搜索"/>
+            {query ? <button type="button" onClick={() => onQueryChange('')} aria-label="清除搜索" title="清除搜索"><X size={14}/></button> : <kbd>⌘ K</kbd>}
         </label>
         <button className="button primary titlebar-add" type="button" onClick={onAdd} aria-label={`添加${noun}`}><Plus size={16}/>添加{noun}</button>
         <button className="icon-button subtle titlebar-settings" type="button" onClick={onSettings} aria-label="设置" title="设置"><Settings size={17}/></button>

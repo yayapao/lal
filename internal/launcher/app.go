@@ -57,6 +57,9 @@ func formatLogEntries(entries []LogEntry) string {
 		if parsed, err := time.Parse(time.RFC3339Nano, entry.Timestamp); err == nil {
 			timestamp = parsed.Local().Format("2006-01-02 15:04:05.000")
 		}
+		if entry.Run != "" {
+			entry.Stream += " · " + redactLog(entry.Run)
+		}
 		for _, line := range strings.Split(redactLog(entry.Text), "\n") {
 			fmt.Fprintf(&output, "%s [%s] %s\n", timestamp, strings.ToUpper(entry.Stream), line)
 		}

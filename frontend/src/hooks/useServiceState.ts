@@ -15,6 +15,7 @@ export function useServiceState(showToast: (message: string, kind?: 'success' | 
     const [iconRefreshKey, setIconRefreshKey] = useState(0);
     const selectedIdRef = useRef('');
     const refreshSequence = useRef(0);
+    const logGeneration=useRef(0);
 
     const refreshState = useCallback(async (forceIconRefresh = false) => {
         const sequence = ++refreshSequence.current;
@@ -48,10 +49,26 @@ export function useServiceState(showToast: (message: string, kind?: 'success' | 
         const offLog = Events.On('service:log', event => {
             const entry = main.LogEntry.createFrom(event.data);
             if (entry.serviceId !== selectedIdRef.current) return;
-            setLogs(current => [...current, entry].slice(-1200));
+            setLogs(current => {
+                const next=[...current,entry];
+                const runs=new Set<string>();
+                let count=0;
+                for(let i=next.length-1;i>=0;i--){
+                    const run=next[i].run;
+                    if(run)runs.add(run);
+                    if((run===entry.run && ++count>1200)||runs.size>3){
+                        const old=next[i];
+                        return runs.size>3?next.filter(e=>e.run!==old.run):next.filter(e=>e!==old);
+                    }
+                }
+                return next;
+            });
         });
         const offClear = Events.On('service:logs-cleared', event => {
-            if (event.data.serviceId === selectedIdRef.current) setLogs([]);
+            if (event.data.serviceId === selectedIdRef.current) {
+                logGeneration.current++;
+                setLogs([]);
+            }
         });
         let polling = false;
         const poll = async () => {
@@ -66,13 +83,19 @@ export function useServiceState(showToast: (message: string, kind?: 'success' | 
 
     useEffect(() => {
         selectedIdRef.current = selectedId;
-        if (!selectedId) { setLogs([]); return; }
+        setLogs([]);
+        if (!selectedId) return;
         let current = true;
+        const generation=logGeneration.current;
         GetLogs(selectedId)
-            .then(entries => { if (current) setLogs(entries ?? []); })
+            .then(entries => { if (current && generation===logGeneration.current) setLogs(live=>{
+                const snapshot=entries??[];
+                const seen=new Set(snapshot.map(e=>e.timestamp));
+                return [...snapshot,...live.filter(e=>!seen.has(e.timestamp))];
+            }); })
             .catch(error => showToast(errorMessage(error), 'error'));
         return () => { current = false; };
-    }, [selectedId, showToast]);
+    }, [selectedId, showToast, iconRefreshKey]);
 
     return {services, workspaces, selectedId, setSelectedId, checkedIds, setCheckedIds, logs, setLogs, loading, refreshState, iconRefreshKey};
 }

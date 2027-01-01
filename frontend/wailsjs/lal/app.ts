@@ -154,6 +154,13 @@ export function GetServiceIcon(id: string): $CancellablePromise<string> {
     return $Call.ByID(2200818847, id);
 }
 
+/**
+ * Explicit user action only. Use the same shell and directory as the launcher.
+ */
+export function InspectRuntime(id: string): $CancellablePromise<string> {
+    return $Call.ByID(4144192513, id);
+}
+
 export function OpenGodotWeb(id: string): $CancellablePromise<void> {
     return $Call.ByID(4160431876, id);
 }
@@ -218,6 +225,10 @@ export function SetGameLaunchMode(id: string, mode: string): $CancellablePromise
     return $Call.ByID(2387929561, id, mode).then(($result: any) => {
         return $$createType0($result);
     });
+}
+
+export function SetHTTPCheck(id: string, pid: number, enable: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3327429773, id, pid, enable);
 }
 
 /**

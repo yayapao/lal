@@ -1,0 +1,106 @@
+.app-shell:has(.services-pane) {
+    --canvas:#101215; --console:#101215; --sidebar:#17191c; --titlebar:#17191c;
+    --panel:#17191c; --line:#ffffff10; --text:#f0f2f5; --muted:#a8b0bd;
+    background:var(--sidebar);
+}
+.app-shell:has(.services-pane) .titlebar {border:0}
+.workspace:has(.service-toolbar) {grid-template-columns:clamp(312px,30vw,408px) minmax(0,1fr)}
+.workspace:has(.services-pane) .logs-pane {margin:0 8px 8px 0;border-radius:14px;overflow:hidden}
+.workspace:has(.services-pane) :is(.log-heading,.log-git-summary,.console-footer) {background:var(--console);border:0}
+.workspace:has(.services-pane) .log-heading {padding:12px 18px 4px}
+.workspace:has(.services-pane) .log-title {font-size:16px}
+.workspace:has(.services-pane) .log-line {font-size:13px;line-height:21px}
+.workspace:has(.services-pane) .log-line time {font-size:11px}
+.workspace:has(.services-pane) .log-git-summary {padding-inline:18px}
+.workspace:has(.services-pane) .console-footer {order:5}
+.services-pane:not(.is-monorepo) {border:0}
+.services-pane :is(.service-toolbar,.service-view-bar,.pane-heading) {border:0}
+.services-pane .service-toolbar {padding-inline:12px}
+.service-toolbar .summary {flex-wrap:wrap}
+.service-toolbar .summary .service-library-label {display:none}
+.service-toolbar .toolbar-actions {flex-shrink:0}
+.service-toolbar .toolbar-actions .button {padding-inline:6px}
+.services-list .workspace-group {position:relative;background:transparent;border:0; border-radius:0;margin-bottom:8px}
+.services-list .workspace-heading {padding:3px 68px 3px 4px;min-height:32px;background:transparent;box-shadow:none;border-radius:7px}
+.services-list .workspace-heading:hover {background:#ffffff06}
+.services-list .workspace-folder,.wb-select {display:none}
+.services-list .workspace-summary {padding-left:19px;gap:6px}
+.services-list .workspace-heading[aria-expanded=true] .workspace-summary {display:none}
+.services-list .workspace-group-content {padding:0}
+.services-list .service-row {
+    grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:7px;
+    min-height:44px;margin:0;padding:4px 5px 4px 8px;border:0;
+    background:transparent;box-shadow:none;border-radius:8px;transition:background 120ms;
+}
+.services-list .service-row:hover,.services-list .service-row.is-checked {background:#23272d}
+.services-list .service-row.is-selected {background:#293441}
+.services-list .service-accent {display:none}
+.services-list .is-selected .service-accent {display:block;width:2px;background:#a3bed8}
+.services-list .service-leading .project-icon {width:20px;height:20px;flex-basis:20px;border:0;border-radius:5px}
+.services-list .service-leading .project-logo {width:18px;height:18px}
+.services-list .service-name-line h3 {font-size:13px;font-weight:500}
+.service-row :is(.service-path:not(.path-invalid),.service-meta,.service-resources,.service-links .git-badge) {display:none}
+.service-row .service-links:not(:has(button)) {display:none}
+.service-row .service-url {font-size:10px}
+.services-list .service-side {display:flex;align-items:center;gap:0}
+.services-list .status-label {background:transparent;font-size:10px}
+.services-list .row-actions {gap:0}
+.services-list .service-row .icon-button {width:28px;height:28px;flex-basis:28px;border:none;background:transparent;color:#a8b0bd}
+.services-list .service-row .start-button {color:#83d7b0}
+.services-list .service-row:not(:hover,:focus-within,.is-selected) .row-actions {opacity:.55}
+.wb-tools,.wb-bar,.wb-filter,.wb-group,.wb-find {display:flex;align-items:center;gap:4px;min-width:0}
+.wb-group {position:absolute;right:0;top:2px;z-index:1}
+:is(.wb-tools,.wb-bar,.wb-filter,.wb-group,.wb-report) button,.wb-star {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;background:transparent;
+    min-width:28px;height:28px;border:0;border-radius:6px;color:var(--muted);font-size:11px;padding:0 6px;cursor:pointer
+}
+:is(.wb-tools,.wb-bar,.wb-filter,.wb-group,.wb-report) button:is(:hover,[aria-pressed=true],[aria-expanded=true]),.wb-star:hover {color:#c7daeb;background:#a3bed81b}
+.wb-star[aria-pressed=true] svg {fill:#f2c979;color:#f2c979}
+.service-row:not(:hover,:focus-within) .wb-star[aria-pressed=false] {opacity:0}
+.wb-group button:disabled {opacity:.24;cursor:default}
+:is(.wb-tools,.wb-bar,.wb-group) svg {width:14px;height:14px}
+.wb-tools,.wb-bar {padding:4px 14px;flex-wrap:wrap}
+.wb-bar {padding-block:6px;border-block:1px solid #ffffff0d;color:#b6beca;font-size:12px}
+.wb-bar strong {margin-left:5px;font-weight:500}
+.wb-bar select {max-width:180px;color:inherit;background:#20252a;border:0;border-radius:5px;padding:5px}
+.wb-find {margin-left:auto;padding:0 8px;border-radius:7px;background:#ffffff09;height:28px;color:#a8b0bd}
+.wb-find input {background:transparent;border:none;outline:none;color:var(--text);width:130px;font-size:12px}
+.wb-find:focus-within {box-shadow:0 0 0 1px #a3bed8}
+.log-line.wb-hit {background:#e5ad6033;box-shadow:inset 2px 0 #e5ad60}
+.wb-report,.wb-preview {padding:10px 18px;background:#1c2026;max-height:150px;overflow:auto;font-size:12px}
+.wb-preview {width:100%;white-space:pre-wrap;order:2}
+.wb-report button {background:#293441;margin-left:10px}
+.logs-pane:has(.wb-tools):not(:has(.wb-tools button:last-child[aria-expanded=true])) .package-panel {display:none}
+.logs-pane:has(.wb-tools) .build-failure-actions {
+    order:4;margin:8px 14px;padding:12px 14px;border:0;border-radius:9px;color:#dae4ed;
+    background:linear-gradient(100deg,#8bd8ed14,#b9a1ff0c);box-shadow:inset 2px 0 #8bd8ed;
+    max-height:38%;overflow:auto
+}
+.logs-pane:has(.wb-tools) .build-failure-buttons button {background:#ffffff09;color:#d6e6f9;border:0}
+.logs-pane:has(.wb-tools) .build-failure-buttons button:hover {background:#ffffff20}
+.logs-pane:has(.wb-tools) .build-failure-title svg {color:#8bd8ed}
+.app-shell :is(button,.service-row):focus-visible {outline:2px solid #c7daeb;outline-offset:-2px}
+@media(max-width:1130px){
+    .services-list .service-side .status-label {padding-inline:4px}
+    .service-row .wb-star {padding:0}
+    .service-toolbar .toolbar-actions .button {font-size:10px}
+}
+.logs-pane:has(.wb-tools) .build-failure-title {width:100%;min-width:0;font-size:12px}
+.build-failure-title strong {flex-shrink:0}
+.build-failure-title code {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#b9c9db}
+.logs-pane:has(.wb-tools) .build-failure-buttons {margin:0}
+.logs-pane:has(.wb-tools) .build-failure-buttons button:nth-last-child(2) {background:#c7daeb;color:#162133}
+.logs-pane:has(.wb-tools) .log-service {background:transparent;border:none;font-weight:500}
+.logs-pane:has(.wb-tools) .log-metadata:not(:has(strong)):has(> .log-meta-chip:only-child) {display:none}
+.services-list .workspace-heading-main {color:#a8b0bd;font-size:12px}
+.services-list .workspace-name {color:#a8b0bd}
+@media(max-width:1130px){
+    .services-list .service-row {gap:4px}
+}
+.services-list .service-row {min-height:38px;padding-block:1px}
+.services-list .service-row .service-links {height:16px}
+.services-list .workspace-group {margin-bottom:4px}
+.services-pane .services-list {padding-block:2px}
+@media(min-height:850px){
+    .services-list .service-row {min-height:44px}
+}

@@ -51,6 +51,10 @@ func (m *serviceManager) waitForProcess(id string, process *processState) {
 }
 
 func (m *serviceManager) captureOutput(id, stream string, reader io.Reader) {
+	m.captureRun(id, "", stream, reader)
+}
+
+func (m *serviceManager) captureRun(id, run, stream string, reader io.Reader) {
 	scanner := bufio.NewScanner(reader)
 	scanner.Buffer(make([]byte, 64*1024), 1024*1024)
 	privateKey := false
@@ -63,18 +67,48 @@ func (m *serviceManager) captureOutput(id, stream string, reader io.Reader) {
 			privateKey = !(strings.Contains(line, "-----END ") && strings.Contains(line, "PRIVATE KEY-----"))
 			line = redactedValue
 		}
-		m.appendLog(id, stream, line)
+		m.appendRun(id, run, stream, line)
 	}
 	if err := scanner.Err(); err != nil && !errors.Is(err, os.ErrClosed) {
-		m.appendLog(id, "system", fmt.Sprintf("读取%s失败：%v", stream, err))
+		m.appendRun(id, run, "system", fmt.Sprintf("读取%s失败：%v", stream, err))
 	}
 }
 
 func (m *serviceManager) monitorHealth(id string, process *processState, accessURL string) {
 	ticker := time.NewTicker(m.healthEvery)
 	defer ticker.Stop()
+	var last time.Time
+	failures := 0
 	for {
-		ready, info := probeAccessURL(accessURL, m.healthTimeout)
+		m.mu.RLock()
+		httpMode := process.httpCheck
+		m.mu.RUnlock()
+		if httpMode && time.Since(last) < 5*time.Second {
+			select {
+			case <-process.done:
+				return
+			case <-ticker.C:
+				continue
+			}
+		}
+		var ready bool
+		var info string
+		if httpMode {
+			last = time.Now()
+			value, err := probeHTTP(accessURL)
+			ready = err == nil
+			info = value
+			if ready {
+				failures = 0
+			} else {
+				failures++
+				info = err.Error()
+			}
+		} else {
+			failures = 0
+			last = time.Time{}
+			ready, info = probeAccessURL(accessURL, m.healthTimeout)
+		}
 		status := "ready"
 		if !ready {
 			m.mu.RLock()
@@ -86,7 +120,10 @@ func (m *serviceManager) monitorHealth(id string, process *processState, accessU
 				status = "checking"
 			}
 		}
-		if !m.updateHealth(id, process, status, info) {
+		if httpMode && failures == 1 {
+			status = "checking"
+		}
+		if !m.updateHealth(id, process, status, info, httpMode) {
 			return
 		}
 		select {
@@ -97,12 +134,16 @@ func (m *serviceManager) monitorHealth(id string, process *processState, accessU
 	}
 }
 
-func (m *serviceManager) updateHealth(id string, process *processState, status, info string) bool {
+func (m *serviceManager) updateHealth(id string, process *processState, status, info string, mode bool) bool {
 	m.mu.Lock()
 	current, ok := m.processes[id]
 	if !ok || current != process {
 		m.mu.Unlock()
 		return false
+	}
+	if mode != process.httpCheck {
+		m.mu.Unlock()
+		return true
 	}
 	changed := m.health[id] != status || m.healthInfo[id] != info
 	m.health[id] = status
@@ -133,7 +174,7 @@ func probeAccessURL(accessURL string, timeout time.Duration) (bool, string) {
 		return false, fmt.Sprintf("等待 %s 响应", parsed.Host)
 	}
 	_ = connection.Close()
-	return true, fmt.Sprintf("%s 可访问", parsed.Host)
+	return true, fmt.Sprintf("%s 端口已通", parsed.Host)
 }
 
 func checkServicePort(accessURL string) error {
@@ -161,9 +202,13 @@ func checkServicePort(accessURL string) error {
 }
 
 func (m *serviceManager) appendLog(id, stream, text string) {
+	m.appendRun(id, "", stream, text)
+}
+
+func (m *serviceManager) appendRun(id, run, stream, text string) {
 	text = redactLog(text)
 	entry := LogEntry{
-		ServiceID: id,
+		ServiceID: id, Run: run,
 		Timestamp: time.Now().Format(time.RFC3339Nano),
 		Stream:    stream,
 		Text:      text,
